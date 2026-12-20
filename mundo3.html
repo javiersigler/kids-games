@@ -1811,61 +1811,63 @@ const jJourney=juego(ENG,{id:'journey',n:'Journey to the Centre of the Earth',i:
   }});
 
 /* =====================================================================
-   CIENCIAS — Selva de la Naturaleza
+   SCIENCE IN ENGLISH — Science Jungle
    ===================================================================== */
-const CIEN=bioma({id:'ciencias',n:'Selva de la Naturaleza',i:'🌿',color:'#3f8a3f',d:'Animales, plantas y medio ambiente'});
+const CIEN=bioma({id:'ciencias',n:'Science Jungle',i:'🌿',color:'#3f8a3f',d:'Science in English: animals, plants and recycling'});
+const ENS='en-GB';
+const art=w=>/^[aeiou]/i.test(w)?'an':'a';
 
-/* ---------- animales vertebrados ---------- */
+/* ---------- vertebrate animals ---------- */
 const VERT=[
-  ['el perro','🐕','mamífero'],['el gato','🐈','mamífero'],['la vaca','🐄','mamífero'],['el caballo','🐴','mamífero'],['el elefante','🐘','mamífero'],['el delfín','🐬','mamífero'],
-  ['la ballena','🐋','mamífero'],['el murciélago','🦇','mamífero'],['el mono','🐒','mamífero'],['el cerdo','🐖','mamífero'],['la oveja','🐑','mamífero'],['el conejo','🐰','mamífero'],['la jirafa','🦒','mamífero'],['el león','🦁','mamífero'],
-  ['el águila','🦅','ave'],['la gallina','🐔','ave'],['el pingüino','🐧','ave'],['el loro','🦜','ave'],['el búho','🦉','ave'],['el pato','🦆','ave'],['el cisne','🦢','ave'],['el flamenco','🦩','ave'],
-  ['la serpiente','🐍','reptil'],['la tortuga','🐢','reptil'],['el lagarto','🦎','reptil'],['el cocodrilo','🐊','reptil'],
-  ['la rana','🐸','anfibio'],['el sapo','','anfibio'],['la salamandra','','anfibio'],
-  ['la sardina','🐟','pez'],['el tiburón','🦈','pez'],['el pez globo','🐡','pez'],['el pez tropical','🐠','pez'],['el atún','','pez']
+  ['dog','🐕','mammal'],['cat','🐈','mammal'],['cow','🐄','mammal'],['horse','🐴','mammal'],['elephant','🐘','mammal'],['dolphin','🐬','mammal'],
+  ['whale','🐋','mammal'],['bat','🦇','mammal'],['monkey','🐒','mammal'],['pig','🐖','mammal'],['sheep','🐑','mammal'],['rabbit','🐰','mammal'],['giraffe','🦒','mammal'],['lion','🦁','mammal'],
+  ['eagle','🦅','bird'],['hen','🐔','bird'],['penguin','🐧','bird'],['parrot','🦜','bird'],['owl','🦉','bird'],['duck','🦆','bird'],['swan','🦢','bird'],['flamingo','🦩','bird'],
+  ['snake','🐍','reptile'],['turtle','🐢','reptile'],['lizard','🦎','reptile'],['crocodile','🐊','reptile'],
+  ['frog','🐸','amphibian'],['toad','','amphibian'],['salamander','','amphibian'],
+  ['sardine','🐟','fish'],['shark','🦈','fish'],['pufferfish','🐡','fish'],['tropical fish','🐠','fish'],['tuna','','fish']
 ];
-const VG=['mamífero','ave','reptil','anfibio','pez'];
-const VGP={mamífero:'Tiene pelo y las crías toman leche de su madre',ave:'Tiene plumas y pico, y pone huevos',reptil:'Tiene el cuerpo cubierto de escamas secas',anfibio:'Tiene la piel húmeda y vive en el agua y en la tierra',pez:'Vive en el agua, respira por branquias y nada con aletas'};
-const VEXP={'la ballena':'Aunque vive en el agua, la ballena es un <b>mamífero</b>: respira con pulmones y da leche a sus crías.','el delfín':'Aunque vive en el agua, el delfín es un <b>mamífero</b>: respira con pulmones y da leche a sus crías.',
-  'el murciélago':'Aunque vuela, el murciélago es un <b>mamífero</b>: tiene pelo y da leche a sus crías.','el pingüino':'Aunque no vuela, el pingüino es un <b>ave</b>: tiene plumas y pone huevos.'};
-const jVert=juego(CIEN,{id:'vert',n:'Animales vertebrados',i:'🦴',d:'Mamíferos, aves, reptiles, anfibios y peces',
+const VG=['mammal','bird','reptile','amphibian','fish'];
+const VGP={mammal:'It has hair and its babies drink milk from their mother',bird:'It has feathers and a beak, and it lays eggs',reptile:'Its body is covered in dry scales',amphibian:'Its skin is wet and it lives in water and on land',fish:'It lives in water, breathes through gills and swims with fins'};
+const VEXP={whale:'Although it lives in water, the whale is a <b>mammal</b>: it breathes with lungs and feeds its babies milk.',dolphin:'Although it lives in water, the dolphin is a <b>mammal</b>: it breathes with lungs and feeds its babies milk.',
+  bat:'Although it flies, the bat is a <b>mammal</b>: it has hair and feeds its babies milk.',penguin:'Although it cannot fly, the penguin is a <b>bird</b>: it has feathers and lays eggs.'};
+const jVert=juego(CIEN,{id:'vert',n:'Vertebrates',i:'🦴',d:'Mammals, birds, reptiles, amphibians and fish',
   build(){
     const qs=[];
-    sample(VERT,7).forEach(([n,e,g])=>qs.push(Qf(`¿A qué grupo pertenece <b>${n}</b>?`,VG,g,{vis:e?`<div class="emo">${e}</div>`:'',cols:3,expAlways:!!VEXP[n],
-      exp:VEXP[n]||`${n[0].toUpperCase()+n.slice(1)} es un <b>${g}</b>. ${VGP[g]}.`,say:n})));
-    sample(VG,3).forEach(g=>qs.push(Qf(`<b>${VGP[g]}.</b><br>¿Qué grupo de vertebrados es?`,VG,g,{cols:3,exp:`Es un <b>${g}</b>.`})));
+    sample(VERT,7).forEach(([n,e,g])=>qs.push(Qf(`Which group does ${art(n)} <b>${n}</b> belong to?`,VG,g,{vis:e?`<div class="emo">${e}</div>`:'',cols:3,expAlways:!!VEXP[n],
+      exp:VEXP[n]||`${cap(art(n))} ${n} is ${art(g)} <b>${g}</b>. ${VGP[g]}.`,say:n,lang:ENS})));
+    sample(VG,3).forEach(g=>qs.push(Qf(`<b>${VGP[g]}.</b><br>Which group of vertebrates is it?`,VG,g,{cols:3,say:VGP[g]+'.',lang:ENS,exp:`It is ${art(g)} <b>${g}</b>.`})));
     return shuffle(qs);
   }});
 
-/* ---------- invertebrados ---------- */
+/* ---------- invertebrates ---------- */
 const INV=[
-  ['la hormiga','🐜','insecto'],['la abeja','🐝','insecto'],['la mariposa','🦋','insecto'],['la mosca','','insecto'],['el escarabajo','🪲','insecto'],['la mariquita','🐞','insecto'],['el mosquito','🦟','insecto'],['el grillo','🦗','insecto'],
-  ['la araña','🕷️','arácnido'],['el escorpión','🦂','arácnido'],
-  ['el caracol','🐌','molusco'],['el pulpo','🐙','molusco'],['el calamar','🦑','molusco'],['la almeja','','molusco'],
-  ['el cangrejo','🦀','crustáceo'],['la langosta','🦞','crustáceo'],['la gamba','🦐','crustáceo'],
-  ['la lombriz','','gusano']
+  ['ant','🐜','insect'],['bee','🐝','insect'],['butterfly','🦋','insect'],['fly','','insect'],['beetle','🪲','insect'],['ladybird','🐞','insect'],['mosquito','🦟','insect'],['cricket','🦗','insect'],
+  ['spider','🕷️','arachnid'],['scorpion','🦂','arachnid'],
+  ['snail','🐌','mollusc'],['octopus','🐙','mollusc'],['squid','🦑','mollusc'],['clam','','mollusc'],
+  ['crab','🦀','crustacean'],['lobster','🦞','crustacean'],['prawn','🦐','crustacean'],
+  ['earthworm','','worm']
 ];
-const IG=['insecto','arácnido','molusco','crustáceo','gusano'];
-const IGP={insecto:'Tiene 6 patas y el cuerpo dividido en cabeza, tórax y abdomen',arácnido:'Tiene 8 patas y no tiene antenas',molusco:'Tiene el cuerpo blando y muchos tienen concha',crustáceo:'Tiene un caparazón duro y vive casi siempre en el agua',gusano:'Tiene el cuerpo alargado, blando y sin patas'};
-const jInv=juego(CIEN,{id:'inv',n:'Animales invertebrados',i:'🐜',d:'Insectos, arácnidos, moluscos, crustáceos y gusanos',
+const IG=['insect','arachnid','mollusc','crustacean','worm'];
+const IGP={insect:'It has 6 legs and its body has a head, a thorax and an abdomen',arachnid:'It has 8 legs and no antennae',mollusc:'It has a soft body and many have a shell',crustacean:'It has a hard shell and usually lives in water',worm:'It has a long, soft body and no legs'};
+const jInv=juego(CIEN,{id:'inv',n:'Invertebrates',i:'🐜',d:'Insects, arachnids, molluscs, crustaceans and worms',
   build(){
     const qs=[];
-    sample(INV,6).forEach(([n,e,g])=>qs.push(Qf(`¿Qué tipo de invertebrado es <b>${n}</b>?`,IG,g,{vis:e?`<div class="emo">${e}</div>`:'',cols:3,exp:`${n[0].toUpperCase()+n.slice(1)} es ${g==='insecto'||g==='arácnido'||g==='molusco'||g==='crustáceo'?'un':'un'} <b>${g}</b>. ${IGP[g]}.`,say:n})));
-    qs.push(Qf('¿Cuántas patas tiene un insecto?',['4','6','8','10'],'6',{cols:4,exp:'Los insectos tienen <b>6 patas</b>.'}));
-    qs.push(Qf('¿Cuántas patas tiene una araña?',['4','6','8','10'],'8',{cols:4,exp:'Las arañas son arácnidos y tienen <b>8 patas</b>. No son insectos.'}));
-    qs.push(Qc('Los invertebrados son animales que…','no tienen columna vertebral',['tienen columna vertebral','solo viven en el mar','siempre tienen alas'],{exp:'Los <b>invertebrados</b> no tienen huesos de columna vertebral. ¡La mayoría de los animales lo son!'}));
-    qs.push(Qc('¿Cuál de estos animales NO es un insecto?','la araña',['la hormiga','la abeja','la mariquita'],{exp:'La araña tiene 8 patas: es un <b>arácnido</b>.'}));
+    sample(INV,6).forEach(([n,e,g])=>qs.push(Qf(`What kind of invertebrate is ${art(n)} <b>${n}</b>?`,IG,g,{vis:e?`<div class="emo">${e}</div>`:'',cols:3,exp:`${cap(art(n))} ${n} is ${art(g)} <b>${g}</b>. ${IGP[g]}.`,say:n,lang:ENS})));
+    qs.push(Qf('How many legs does an insect have?',['4','6','8','10'],'6',{cols:4,exp:'Insects have <b>6 legs</b>.',say:'How many legs does an insect have?',lang:ENS}));
+    qs.push(Qf('How many legs does a spider have?',['4','6','8','10'],'8',{cols:4,exp:'Spiders are arachnids and have <b>8 legs</b>. They are not insects.',say:'How many legs does a spider have?',lang:ENS}));
+    qs.push(Qc('Invertebrates are animals that…','have no backbone',['have a backbone','only live in the sea','always have wings'],{exp:'<b>Invertebrates</b> have no backbone. Most animals are invertebrates!'}));
+    qs.push(Qc('Which of these animals is NOT an insect?','the spider',['the ant','the bee','the ladybird'],{exp:'The spider has 8 legs: it is an <b>arachnid</b>.'}));
     return shuffle(qs);
   }});
 
-const jVI=juego(CIEN,{id:'vi',n:'¿Vertebrado o invertebrado?',i:'🔍',d:'¿Tiene columna vertebral o no?',
+const jVI=juego(CIEN,{id:'vi',n:'Vertebrate or invertebrate?',i:'🔍',d:'Does it have a backbone or not?',
   build(){
-    const a=sample(VERT,5).map(x=>[x,'vertebrado']).concat(sample(INV,5).map(x=>[x,'invertebrado']));
-    return shuffle(a).map(([[n,e,g],r])=>Qf(`¿${n[0].toUpperCase()+n.slice(1)} es vertebrado o invertebrado?`,['vertebrado','invertebrado'],r,{vis:e?`<div class="emo">${e}</div>`:'',cols:2,say:n,
-      exp:r==='vertebrado'?`Tiene columna vertebral: es <b>vertebrado</b> (${g}).`:`No tiene columna vertebral: es <b>invertebrado</b> (${g}).`}));
+    const a=sample(VERT,5).map(x=>[x,'vertebrate']).concat(sample(INV,5).map(x=>[x,'invertebrate']));
+    return shuffle(a).map(([[n,e,g],r])=>Qf(`Is ${art(n)} <b>${n}</b> a vertebrate or an invertebrate?`,['vertebrate','invertebrate'],r,{vis:e?`<div class="emo">${e}</div>`:'',cols:2,say:n,lang:ENS,
+      exp:r==='vertebrate'?`It has a backbone: it is a <b>vertebrate</b> (${art(g)} ${g}).`:`It has no backbone: it is an <b>invertebrate</b> (${art(g)} ${g}).`}));
   }});
 
-/* ---------- plantas ---------- */
+/* ---------- plants ---------- */
 function svgPlanta(){
   let s=`<rect x="0" y="150" width="240" height="90" fill="#8a5a2b"/><rect x="0" y="146" width="240" height="8" fill="#5fb43c"/>`;
   s+=`<path d="M120 154 L120 200 M120 168 L96 196 M120 168 L146 198 M120 182 L104 214 M120 182 L140 216" stroke="#d9b98a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
@@ -1878,69 +1880,69 @@ function svgPlanta(){
   s+=`<line x1="162" y1="42" x2="134" y2="50" stroke="#c0392b" stroke-width="2"/><line x1="52" y1="96" x2="70" y2="100" stroke="#c0392b" stroke-width="2"/><line x1="165" y1="128" x2="127" y2="120" stroke="#c0392b" stroke-width="2"/><line x1="73" y1="196" x2="97" y2="194" stroke="#c0392b" stroke-width="2"/>`;
   return svg(240,240,s,240);
 }
-const PARTES=[['la raíz','Absorbe el agua y las sales del suelo y sujeta la planta'],['el tallo','Sostiene la planta y lleva el agua y los alimentos por su interior'],
-  ['las hojas','Fabrican el alimento de la planta con la luz del sol'],['la flor','Atrae a los insectos y de ella nace el fruto'],['el fruto','Protege las semillas'],['la semilla','De ella nace una planta nueva']];
-const PNAMES=['la raíz','el tallo','las hojas','la flor','el fruto','la semilla'];
-const jPlant=juego(CIEN,{id:'plantas',n:'Partes de la planta',i:'🌻',d:'Raíz, tallo, hojas, flor, fruto y semilla',
+const PARTES=[['root','It takes in water and minerals from the soil and holds the plant in place'],['stem','It holds up the plant and carries water and food inside it'],
+  ['leaves','They make the plant\'s food using sunlight'],['flower','It attracts insects and the fruit grows from it'],['fruit','It protects the seeds'],['seed','A new plant grows from it']];
+const PNAMES=['root','stem','leaves','flower','fruit','seed'];
+const jPlant=juego(CIEN,{id:'plantas',n:'Parts of a plant',i:'🌻',d:'Root, stem, leaves, flower, fruit and seed',
   build(){
     const qs=[];
-    const L={A:'la flor',B:'las hojas',C:'el tallo',D:'la raíz'};
-    shuffle(['A','B','C','D']).forEach(l=>qs.push(Qc(`¿Qué parte de la planta señala la letra <b>${l}</b>?`,L[l],PNAMES.filter(x=>x!==L[l]),{vis:svgPlanta(),n:3,cols:2,exp:`La letra ${l} señala <b>${L[l]}</b>.`})));
-    sample(PARTES,3).forEach(([p,d])=>qs.push(Qc(`¿Qué parte de la planta hace esto?<span class="big" style="font-size:1.05em">${d}</span>`,p,PNAMES.filter(x=>x!==p),{n:3,cols:2,exp:`<b>${p[0].toUpperCase()+p.slice(1)}</b>: ${d.toLowerCase()}.`})));
-    sample(PARTES,3).forEach(([p,d])=>qs.push(Qc(`¿Para qué sirve <b>${p}</b>?`,d,PARTES.filter(x=>x[0]!==p).map(x=>x[1]),{n:3,exp:`<b>${p[0].toUpperCase()+p.slice(1)}</b>: ${d.toLowerCase()}.`})));
+    const L={A:'flower',B:'leaves',C:'stem',D:'root'};
+    shuffle(['A','B','C','D']).forEach(l=>qs.push(Qc(`Which part of the plant is letter <b>${l}</b>?`,L[l],PNAMES.filter(x=>x!==L[l]),{vis:svgPlanta(),n:3,cols:2,exp:`Letter ${l} is the <b>${L[l]}</b>.`})));
+    sample(PARTES,3).forEach(([p,d])=>qs.push(Qc(`Which part of the plant does this?<span class="big" style="font-size:1.05em">${d}</span>`,p,PNAMES.filter(x=>x!==p),{n:3,cols:2,say:d+'.',lang:ENS,exp:`The <b>${p}</b>: ${d.charAt(0).toLowerCase()+d.slice(1)}.`})));
+    sample(PARTES,3).forEach(([p,d])=>qs.push(Qc(`What ${p==='leaves'?'are the':'is the'} <b>${p}</b> for?`,d,PARTES.filter(x=>x[0]!==p).map(x=>x[1]),{n:3,exp:`The <b>${p}</b>: ${d.charAt(0).toLowerCase()+d.slice(1)}.`})));
     return shuffle(qs).slice(0,10);
   }});
 
-const TP=[['el pino','🌲','árbol'],['el roble','🌳','árbol'],['la encina','','árbol'],['el olivo','','árbol'],['la palmera','🌴','árbol'],['el abeto','','árbol'],
-  ['el rosal','🌹','arbusto'],['la jara','','arbusto'],['el romero','','arbusto'],['la retama','','arbusto'],
-  ['la margarita','🌼','hierba'],['el trigo','🌾','hierba'],['el césped','','hierba'],['el diente de león','','hierba'],['la amapola','🌺','hierba'],
-  ['el helecho','','helecho']];
-const TPD={árbol:'Tiene un tronco grueso y duro, y es muy alto',arbusto:'Es más bajo que un árbol y tiene varios tallos duros que salen del suelo',hierba:'Tiene el tallo verde, blando y flexible, y suele ser pequeña',helecho:'Tiene hojas grandes y rizadas, no da flores ni frutos y vive en sitios húmedos y con sombra'};
-const TPG=['árbol','arbusto','hierba','helecho'];
-const jTP=juego(CIEN,{id:'tiposplanta',n:'Tipos de plantas',i:'🌳',d:'Árboles, arbustos, hierbas y helechos',
+const TP=[['pine tree','🌲','tree'],['oak tree','🌳','tree'],['olive tree','','tree'],['palm tree','🌴','tree'],['fir tree','','tree'],['orange tree','🍊','tree'],
+  ['rose bush','🌹','shrub'],['rosemary','','shrub'],['lavender','','shrub'],['hibiscus','🌺','shrub'],
+  ['daisy','🌼','herb'],['wheat','🌾','herb'],['grass','','herb'],['dandelion','','herb'],['sunflower','🌻','herb'],
+  ['fern','','fern']];
+const TPD={tree:'It has a thick, hard trunk and it is very tall',shrub:'It is smaller than a tree and has several hard stems that grow from the ground',herb:'It has a green, soft and flexible stem and it is usually small',fern:'It has big, curly leaves, no flowers or fruit, and it lives in damp, shady places'};
+const TPG=['tree','shrub','herb','fern'];
+const jTP=juego(CIEN,{id:'tiposplanta',n:'Types of plants',i:'🌳',d:'Trees, shrubs, herbs and ferns',
   build(){
     const qs=[];
-    const pool=TP.filter(x=>x[2]!=='helecho');
-    sample(pool,6).concat(shuffle([TP[15]]).slice(0,1)).forEach(([n,e,g])=>qs.push(Qf(`¿Qué tipo de planta es <b>${n}</b>?`,TPG,g,{vis:e?`<div class="emo">${e}</div>`:'',cols:2,exp:g==='helecho'?`${n[0].toUpperCase()+n.slice(1)} es un <b>helecho</b>. ${TPD[g]}.`:`${n[0].toUpperCase()+n.slice(1)} es ${g==='hierba'?'una':'un'} <b>${g}</b>. ${TPD[g]}.`})));
-    sample(TPG,3).forEach(g=>qs.push(Qf(`<b>${TPD[g]}.</b><br>¿Qué tipo de planta es?`,TPG,g,{cols:2,exp:`Es ${g==='hierba'?'una':'un'} <b>${g}</b>.`})));
+    const pool=TP.filter(x=>x[2]!=='fern');
+    sample(pool,6).concat([TP[15]]).forEach(([n,e,g])=>qs.push(Qf(`What type of plant is ${n==='grass'||n==='wheat'||n==='rosemary'||n==='lavender'||n==='hibiscus'?'':art(n)+' '}<b>${n}</b>?`,TPG,g,{vis:e?`<div class="emo">${e}</div>`:'',cols:2,say:n,lang:ENS,exp:`${cap(n)} is ${art(g)} <b>${g}</b>. ${TPD[g]}.`})));
+    sample(TPG,3).forEach(g=>qs.push(Qf(`<b>${TPD[g]}.</b><br>What type of plant is it?`,TPG,g,{cols:2,say:TPD[g]+'.',lang:ENS,exp:`It is ${art(g)} <b>${g}</b>.`})));
     return shuffle(qs);
   }});
 
-const jLabP=juego(CIEN,{id:'labplantas',n:'Laboratorio de plantas',i:'🔬',d:'Crecimiento y experimentos con plantas',
+const jLabP=juego(CIEN,{id:'labplantas',n:'Plant lab',i:'🔬',d:'How plants grow and simple experiments',
   build(){
     const qs=[];
-    qs.push(Qo('Ordena las fases del crecimiento de una planta:',['🌰 Semilla','🌱 Germina','🌿 Crece','🌸 Florece','🍎 Da fruto'],{sep:' → ',exp:'La semilla germina, la planta crece, florece y da frutos con nuevas semillas.'}));
-    qs.push(Qo('Ordena el ciclo de una habichuela:',['🌰 Semilla en algodón húmedo','🌱 Sale la raíz','🌿 Sale el tallo con hojas','🌸 Aparece la flor'],{sep:' → ',exp:'Primero sale la raíz, después el tallo y las hojas.'}));
-    qs.push(Qc('Sembramos una alubia en algodón húmedo. ¿Qué necesita para germinar?','Agua y calor',['Solo luz','Nada, es una piedra','Mucho viento']  ,{exp:'La semilla necesita <b>agua</b> y una temperatura adecuada para germinar.'}));
-    qs.push(Qc('¿Qué parte sale primero de la semilla al germinar?','La raíz',['La flor','El fruto','Las hojas'],{exp:'Primero sale la <b>raíz</b>, que busca el agua.'}));
-    qs.push(Qc('¿Qué instrumento usamos para ver los detalles de una hoja?','Una lupa',['Una regla','Una balanza','Un reloj'],{exp:'La <b>lupa</b> sirve para ver las cosas pequeñas más grandes.'}));
-    qs.push(Qc('¿Qué usamos para medir cuánto ha crecido una planta?','Una regla',['Una lupa','Una jarra','Un termómetro'],{exp:'Con una <b>regla</b> medimos la altura.'}));
-    qs.push(Qc('¿Qué necesita una planta para crecer sana?','Agua, luz, aire y tierra',['Solo azúcar','Oscuridad y silencio','Plástico y metal'],{exp:'Las plantas necesitan <b>agua, luz, aire y tierra</b>.'}));
-    qs.push(Qc('Una planta pasa muchos días sin luz. ¿Qué le ocurre?','Se debilita y se pone amarilla',['Crece más fuerte','Se vuelve roja','Se convierte en animal'],{exp:'Las hojas necesitan la luz del sol para fabricar alimento.'}));
-    qs.push(Qc('¿Qué hacemos con lo que observamos en un experimento?','Lo anotamos cada día',['Lo olvidamos','Lo tiramos a la basura','Lo escondemos'],{exp:'Los científicos <b>anotan</b> lo que observan.'}));
-    qs.push(Qc('¿Qué fabrican las hojas con la luz del sol?','El alimento de la planta',['Plástico','Agua','Tierra'],{exp:'Las hojas fabrican el alimento de la planta con la luz del sol.'}));
+    qs.push(Qo('Put the life of a plant in order:',['🌰 Seed','🌱 It germinates','🌿 It grows','🌸 It flowers','🍎 It makes fruit'],{sep:' → ',exp:'The seed germinates, the plant grows, flowers and makes fruit with new seeds.'}));
+    qs.push(Qo('Put the life of a bean plant in order:',['🌰 Seed in wet cotton wool','🌱 The root comes out','🌿 The stem and leaves come out','🌸 The flower appears'],{sep:' → ',exp:'First the root comes out, then the stem and the leaves.'}));
+    qs.push(Qc('We plant a bean in wet cotton wool. What does it need to germinate?','Water and warmth',['Only light','Nothing, it is a stone','A lot of wind'],{exp:'A seed needs <b>water</b> and the right temperature to germinate.'}));
+    qs.push(Qc('Which part comes out of the seed first?','The root',['The flower','The fruit','The leaves'],{exp:'The <b>root</b> comes out first and looks for water.'}));
+    qs.push(Qc('What do we use to see the details of a leaf?','A magnifying glass',['A ruler','A scale','A clock'],{exp:'A <b>magnifying glass</b> makes small things look bigger.'}));
+    qs.push(Qc('What do we use to measure how much a plant has grown?','A ruler',['A magnifying glass','A jug','A thermometer'],{exp:'We measure the height with a <b>ruler</b>.'}));
+    qs.push(Qc('What does a plant need to grow healthy?','Water, light, air and soil',['Only sugar','Darkness and silence','Plastic and metal'],{exp:'Plants need <b>water, light, air and soil</b>.'}));
+    qs.push(Qc('A plant spends many days without light. What happens?','It gets weak and turns yellow',['It grows stronger','It turns red','It becomes an animal'],{exp:'Leaves need sunlight to make food for the plant.'}));
+    qs.push(Qc('What do we do with what we see in an experiment?','We write it down every day',['We forget it','We throw it in the bin','We hide it'],{exp:'Scientists <b>write down</b> what they observe.'}));
+    qs.push(Qc('What do leaves make with sunlight?','Food for the plant',['Plastic','Water','Soil'],{exp:'Leaves make the plant\'s food using sunlight.'}));
     return qs;
   }});
 
-/* ---------- reciclaje ---------- */
-const BIN=['🟨 amarillo','🟦 azul','🟩 verde','🟫 marrón','⚠️ punto limpio'];
+/* ---------- recycling ---------- */
+const BIN=['🟨 yellow','🟦 blue','🟩 green','🟫 brown','⚠️ clean point'];
 const RES=[
-  ['una botella de plástico','🧴','🟨 amarillo'],['una lata de refresco','🥫','🟨 amarillo'],['un brik de leche','🥛','🟨 amarillo'],['una bolsa de plástico','🛍️','🟨 amarillo'],
-  ['un periódico','📰','🟦 azul'],['una caja de cartón','📦','🟦 azul'],['un cuaderno viejo','📓','🟦 azul'],
-  ['una botella de vidrio','🍾','🟩 verde'],['un tarro de mermelada vacío','🍯','🟩 verde'],
-  ['una cáscara de plátano','🍌','🟫 marrón'],['los restos de una manzana','🍎','🟫 marrón'],['unas pilas gastadas','🔋','⚠️ punto limpio']];
-const BEXP={'🟨 amarillo':'<b>Contenedor amarillo</b>: envases de plástico, latas y briks.','🟦 azul':'<b>Contenedor azul</b>: papel y cartón.','🟩 verde':'<b>Contenedor verde</b>: envases de vidrio.','🟫 marrón':'<b>Contenedor marrón</b>: restos de comida (orgánico).','⚠️ punto limpio':'Las pilas son peligrosas: se llevan al <b>punto limpio</b> o a un contenedor especial.'};
-const jRec=juego(CIEN,{id:'reciclaje',n:'Stop al plástico',i:'♻️',d:'Contenedores, las 3 erres y cuidar el planeta',
+  ['a plastic bottle','🧴','🟨 yellow'],['a soda can','🥫','🟨 yellow'],['a milk carton','🥛','🟨 yellow'],['a plastic bag','🛍️','🟨 yellow'],
+  ['a newspaper','📰','🟦 blue'],['a cardboard box','📦','🟦 blue'],['an old notebook','📓','🟦 blue'],
+  ['a glass bottle','🍾','🟩 green'],['an empty jam jar','🍯','🟩 green'],
+  ['a banana peel','🍌','🟫 brown'],['an apple core','🍎','🟫 brown'],['used batteries','🔋','⚠️ clean point']];
+const BEXP={'🟨 yellow':'<b>Yellow bin</b>: plastic packaging, cans and cartons.','🟦 blue':'<b>Blue bin</b>: paper and cardboard.','🟩 green':'<b>Green bin</b>: glass bottles and jars.','🟫 brown':'<b>Brown bin</b>: food waste (organic).','⚠️ clean point':'Batteries are dangerous: they go to the <b>clean point</b> (punto limpio) or to a special bin.'};
+const jRec=juego(CIEN,{id:'reciclaje',n:'Stop plastic!',i:'♻️',d:'Recycling bins, the 3 Rs and caring for the planet',
   build(){
     const qs=[];
-    sample(RES,6).forEach(([n,e,b])=>qs.push(Qf(`¿En qué contenedor tiramos <b>${n}</b>?`,BIN,b,{vis:`<div class="emo">${e}</div>`,cols:3,exp:BEXP[b],expAlways:true})));
+    sample(RES,6).forEach(([n,e,b])=>qs.push(Qf(`Which bin is for <b>${n}</b>?`,BIN,b,{vis:`<div class="emo">${e}</div>`,cols:3,say:n.replace(/^an? /,''),lang:ENS,exp:BEXP[b],expAlways:true})));
     const T=[
-      Qc('Usar menos cosas para hacer menos basura es…','reducir',['reciclar','reutilizar','contaminar'],{exp:'<b>Reducir</b> es la primera de las tres erres.'}),
-      Qc('Volver a usar un objeto en vez de tirarlo es…','reutilizar',['reducir','reciclar','contaminar'],{exp:'<b>Reutilizar</b>: por ejemplo, usar un bote como portalápices.'}),
-      Qc('Convertir materiales usados en cosas nuevas es…','reciclar',['reducir','reutilizar','tirar'],{exp:'<b>Reciclar</b>: con el papel viejo se hace papel nuevo.'}),
-      Qc('¿Qué es mejor para ir a comprar?','Llevar una bolsa de tela',['Coger una bolsa de plástico nueva cada vez','Comprar sin bolsa y tirar todo','Usar tres bolsas de plástico'],{exp:'Una bolsa de tela se puede usar muchas veces: así <b>reducimos</b> el plástico.'}),
-      Qc('Una botella de plástico en la naturaleza tarda en desaparecer…','cientos de años',['un día','una semana','un mes'],{exp:'El plástico tarda <b>cientos de años</b> en desaparecer. ¡Por eso hay que reciclarlo!'}),
-      Qc('Las tres erres son…','reducir, reutilizar y reciclar',['rascar, rodar y reír','recoger, rasgar y rodar','romper, retirar y reunir'],{exp:'Las 3 erres: <b>reducir, reutilizar y reciclar</b>.'}),
+      Qc('Using less stuff to make less rubbish is…','reduce',['recycle','reuse','pollute'],{exp:'To <b>reduce</b> is the first of the three Rs.'}),
+      Qc('Using an object again instead of throwing it away is…','reuse',['reduce','recycle','pollute'],{exp:'To <b>reuse</b>: for example, using a jar as a pencil holder.'}),
+      Qc('Turning used materials into new things is…','recycle',['reduce','reuse','throw away'],{exp:'To <b>recycle</b>: old paper becomes new paper.'}),
+      Qc('What is better for going shopping?','Taking a cloth bag',['Taking a new plastic bag every time','Buying without a bag and dropping everything','Using three plastic bags'],{exp:'A cloth bag can be used many times, so we <b>reduce</b> plastic.'}),
+      Qc('A plastic bottle left in nature takes… to disappear.','hundreds of years',['one day','one week','one month'],{exp:'Plastic takes <b>hundreds of years</b> to disappear. That is why we recycle it!'}),
+      Qc('The three Rs are…','reduce, reuse and recycle',['rub, run and rest','rip, roll and read','rest, repeat and rush'],{exp:'The 3 Rs: <b>reduce, reuse and recycle</b>.'}),
     ];
     return shuffle(qs.concat(sample(T,4)));
   }});
@@ -2007,97 +2009,6 @@ const jHal=juego(DEU,{id:'festivos',n:'Halloween und Weihnachten',i:'🎃',d:'Vo
     sample(L,3).forEach(([d,e,es])=>qs.push(Qc(`<b>${d}</b>`,e,L.filter(x=>x[0]!==d).map(x=>x[1]),{cols:4,say:d,lang:DE,auto:true,exp:`${d} = ${e} ${es}`})));
     sample(FRA,2).forEach(([d,es])=>qs.push(Qc(`¿Qué significa <b>${d}</b>?`,es,FRA.filter(x=>x[1]!==es).map(x=>x[1]),{n:3,say:d,lang:DE,auto:true,exp:`${d} = <b>${es}</b>`})));
     return shuffle(qs);
-  }});
-
-/* =====================================================================
-   MÚSICA — Cueva de los Bloques de Notas
-   ===================================================================== */
-const MUS=bioma({id:'musica',n:'Cueva de Notas',i:'🎵',color:'#a0407a',d:'Figuras, compases, pentagrama, piano y villancicos'});
-
-const FIG=[['redonda','4'],['blanca','2'],['negra','1'],['corchea','1/2'],['semicorchea','1/4']];
-const FIGN=FIG.map(f=>f[0]);
-const mini=(f)=>svgFig(f).replace(/style="width:\d+px/,'style="width:'+(f==='corcheas'?66:44)+'px');
-const jFig=juego(MUS,{id:'figuras',n:'Figuras musicales',i:'♩',d:'Nombres, duraciones y silencios',
-  build(){
-    const qs=[];
-    shuffle(FIGN).forEach(f=>qs.push(Qf('¿Cómo se llama esta figura?',FIGN,f,{vis:svgFig(f),cols:3,exp:`Es la <b>${f}</b>. Vale ${FIG.find(x=>x[0]===f)[1]} ${FIG.find(x=>x[0]===f)[1]==='1'?'tiempo':'tiempos'}.`})));
-    sample(FIG,3).forEach(([f,v])=>qs.push(Qf(`¿Cuántos tiempos vale la <b>${f}</b>?`,['4','2','1','1/2','1/4'],v,{cols:5,vis:svgFig(f),exp:`La ${f} vale <b>${v}</b> ${v==='1'?'tiempo':v==='4'||v==='2'?'tiempos':'de tiempo'}.<br>Redonda 4 · Blanca 2 · Negra 1 · Corchea ½ · Semicorchea ¼`})));
-    qs.push(Qc('¿Qué figura dura <b>más</b>?','la redonda',['la negra','la corchea','la semicorchea'],{exp:'La <b>redonda</b> vale 4 tiempos: es la más larga.'}));
-    qs.push(Qc('¿Qué figura dura <b>menos</b>?','la semicorchea',['la negra','la blanca','la redonda'],{exp:'La <b>semicorchea</b> vale ¼ de tiempo: es la más corta.'}));
-    qs.push(Qc('Un silencio de negra dura lo mismo que…','una negra',['una redonda','una blanca','una corchea'],{exp:'Cada figura tiene su silencio con la misma duración. El silencio de negra dura <b>1 tiempo</b>.'}));
-    qs.push(Qc('¿Qué es un silencio en música?','Una pausa en la que no suena nada',['Un sonido muy fuerte','Un tipo de instrumento','Una nota muy aguda'],{exp:'Los <b>silencios</b> indican cuánto tiempo no suena nada.'}));
-    return shuffle(qs).slice(0,10);
-  }});
-
-/* compases */
-const COMP=[
-  [2,['negra'],'negra'],[3,['blanca'],'negra'],[3,['negra'],'blanca'],[4,['blanca'],'blanca'],[4,['negra','negra'],'blanca'],[4,['blanca','negra'],'negra'],[4,['negra','negra','negra'],'negra'],
-  [2,['corcheas'],'negra'],[3,['negra','negra'],'negra'],[4,['negra','corcheas'],'blanca'],[2,['blanca'],''],
-];
-const VAL={redonda:4,blanca:2,negra:1,corcheas:1,corchea:.5};
-const jComp=juego(MUS,{id:'compases',n:'Los compases',i:'🎼',d:'2/4, 3/4 y 4/4: ¿cuántos tiempos?',
-  build(){
-    const qs=[];
-    const falta=COMP.filter(c=>c[2]);
-    sample(falta,4).forEach(([ts,given,miss])=>qs.push(Qf(`Compás de <span class="big">${ts}/4</span>: ya están estas figuras. ¿Qué figura falta para completarlo?`,['redonda','blanca','negra','corchea'],miss,{
-      vis:`<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center"><b style="font-size:42px;color:#1a4fb0">${ts}/4</b>${given.map(g=>mini(g)).join('')}<b style="font-size:46px;color:#c0392b">?</b></div>`,cols:4,
-      exp:`En un compás de ${ts}/4 caben ${ts} tiempos. Ya hay ${given.reduce((a,g)=>a+VAL[g],0)}, así que falta una <b>${miss}</b> (${VAL[miss]} ${VAL[miss]===1?'tiempo':'tiempos'}).`})));
-    sample([2,3,4],3).forEach(ts=>qs.push(Qf(`¿Cuántos tiempos tiene un compás de <b>${ts}/4</b>?`,['2','3','4','6'],String(ts),{cols:4,exp:`El número de arriba indica los tiempos: ${ts}/4 tiene <b>${ts} tiempos</b> (el 4 indica que cada tiempo es una negra).`})));
-    const tot=[['blanca','negra'],['negra','negra','negra'],['redonda'],['blanca','blanca'],['negra','blanca']];
-    sample(tot,2).forEach(L=>{const t=L.reduce((a,g)=>a+VAL[g],0);qs.push(Qn('¿Cuántos tiempos suman estas figuras?',t,{vis:`<div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">${L.map(g=>mini(g)).join('')}</div>`,plain:true,maxLen:2,exp:`${L.map(g=>g+' ('+VAL[g]+')').join(' + ')} = <b>${t}</b>`}))});
-    qs.push(Qc('El compás de 3/4 es el compás típico del…','vals',['rock','rap','tango'],{exp:'El <b>vals</b> se baila en compás de 3/4: ¡un, dos, tres!'}));
-    return shuffle(qs);
-  }});
-
-/* notas en el pentagrama */
-const NN={do:'Do',re:'Re',mi:'Mi',fa:'Fa',sol:'Sol',la:'La',si:'Si',do2:'Do'};
-const jNotas=juego(MUS,{id:'notas',n:'Notas en el pentagrama',i:'🎶',d:'Lee las notas en clave de Sol',
-  build(){
-    const names=['do','re','mi','fa','sol','la','si','do2'];
-    const qs=shuffle(names).concat(sample(names,2)).map(n=>Qc('¿Qué nota es? <small>Clave de Sol</small>',NN[n],['Do','Re','Mi','Fa','Sol','La','Si'].filter(x=>x!==NN[n]),{vis:svgStaff(n),n:3,cols:4,
-      exp:`Es <b>${NN[n]}</b>.<br>Las notas son: Do · Re · Mi · Fa · Sol · La · Si${n==='do2'?'<br>Esta es el Do agudo, en el tercer espacio.':n==='do'?'<br>Este Do tiene una rayita propia debajo del pentagrama.':''}`}));
-    return qs;
-  }});
-
-/* piano */
-const MELOD=[
-  ['Oda a la alegría',['mi','mi','fa','sol','sol','fa','mi','re']],
-  ['Estrellita, ¿dónde estás?',['do','do','sol','sol','la','la','sol']],
-  ['Cumpleaños feliz',['sol','sol','la','sol','do2','si']],
-  ['Noche de paz',['sol','la','sol','mi','sol','la','sol','mi']],
-];
-const NOMBRE={do:'Do',re:'Re',mi:'Mi',fa:'Fa',sol:'Sol',la:'La',si:'Si',do2:'Do (agudo)'};
-const jPiano=juego(MUS,{id:'piano',n:'El piano',i:'🎹',d:'Toca las notas y las melodías',
-  variants:[{id:'n',n:'Con nombres'},{id:'s',n:'Sin nombres'},{id:'m',n:'Melodías'}],
-  build(v){
-    const names=['do','re','mi','fa','sol','la','si','do2'];
-    if(v==='m')return shuffle(MELOD).map(([t,s])=>({type:'piano',html:`Toca la melodía:<small>${t}</small><span class="big" style="font-size:1.1em">${s.map(x=>NN[x]).join(' – ')}</span>`,seq:s,labels:true,exp:''}));
-    const qs=[];
-    shuffle(names).concat(sample(names,2)).forEach(n=>qs.push({type:'piano',html:`Toca la nota <span class="big">${NOMBRE[n]}</span>`,target:n,labels:v==='n'?true:'do',exp:''}));
-    if(v==='s')qs[qs.length-1]={type:'piano',html:'Toca la tecla negra que está <b>justo a la derecha</b> de <span class="big">Fa</span><small>Se llama Fa sostenido (Fa♯)</small>',target:'fa#',labels:'do',exp:''};
-    return qs;
-  }});
-
-const jSimon=juego(MUS,{id:'simon',n:'Bloques musicales',i:'🟧',d:'Repite la secuencia de notas',
-  build(){return [2,2,3,3,3,4,4,4,5,5].map(n=>({type:'simon',html:`Escucha la secuencia de <b>${n}</b> notas y repítela`,len:n,notes:['do','re','mi','fa','sol']}))}});
-
-const jCancion=juego(MUS,{id:'cancionero',n:'Cancionero',i:'🎤',d:'Villancicos, canciones y teoría',
-  build(){
-    const Q=[
-      Qc('¿Qué instrumento tiene teclas blancas y negras?','El piano',['La flauta','El violín','El tambor'],{exp:'El <b>piano</b> tiene teclas blancas y negras.'}),
-      Qc('“Let It Be” es una canción del grupo…','The Beatles',['Queen','ABBA','Coldplay'],{exp:'“Let It Be” es de <b>The Beatles</b>.'}),
-      Qc('En “Lemon Tree” se habla de un árbol de…','limones',['naranjas','manzanas','cerezas'],{exp:'<i>Lemon</i> significa <b>limón</b> en inglés.'}),
-      Qc('Un villancico es una canción de…','Navidad',['Halloween','verano','cumpleaños'],{exp:'Los <b>villancicos</b> se cantan en Navidad.'}),
-      Qc('“Noche de paz” es un…','villancico',['rap','pasodoble','himno de fútbol'],{exp:'“Noche de paz” es un <b>villancico</b> famoso en todo el mundo.'}),
-      Qc('En alemán, “Noche de paz” se dice…','Stille Nacht',['Gute Nacht','Fröhliche Weihnachten','Süßes oder Saures'],{exp:'<b>Stille Nacht</b>, heilige Nacht…'}),
-      Qc('Las cinco líneas donde se escriben las notas forman el…','pentagrama',['calendario','diccionario','estuche'],{exp:'El <b>pentagrama</b> tiene cinco líneas y cuatro espacios.'}),
-      Qc('El signo que va al principio del pentagrama se llama clave de…','Sol',['Do','Luna','Mar'],{exp:'La <b>clave de Sol</b> indica dónde está la nota Sol.'}),
-      Qf('¿Qué nota va después de Mi?',['Re','Fa','Sol','Do'],'Fa',{cols:4,exp:'Do · Re · Mi · <b>Fa</b> · Sol · La · Si'}),
-      Qf('¿Qué nota va antes de Sol?',['Mi','Fa','La','Si'],'Fa',{cols:4,exp:'Do · Re · Mi · <b>Fa</b> · Sol · La · Si'}),
-      Qf('¿Qué nota va después de Si?',['Do','Re','La','Sol'],'Do',{cols:4,exp:'Después de Si empieza otra vez la escala: <b>Do</b>.'}),
-      Qo('Ordena las notas de la escala:',['Do','Re','Mi','Fa','Sol','La','Si'],{sep:' – ',exp:'Do – Re – Mi – Fa – Sol – La – Si'}),
-    ];
-    return sample(Q,10);
   }});
 
 /* =====================================================================
@@ -2171,62 +2082,6 @@ const jEF=juego(TAL,{id:'ef',n:'Entrenamiento',i:'🤾',d:'Balonmano, lanzar y r
       Qc('Si perdemos un partido, lo más deportivo es…','felicitar al otro equipo',['enfadarse y gritar','abandonar el campo','culpar a un compañero'],{exp:'Jugar limpio es respetar a todos: ¡también al rival!'}),
     ];
     return Q;
-  }});
-
-/* =====================================================================
-   VALORES — Aldea de los Valores (Religión y Atención educativa)
-   ===================================================================== */
-const VAL_=bioma({id:'valores',n:'Aldea de Valores',i:'❤️',color:'#2a8a8a',d:'Emociones, empatía, cuidado del agua y valores'});
-
-const jEmo=juego(VAL_,{id:'emociones',n:'Emociones',i:'😀',d:'Reconoce lo que sientes y ponte en el lugar del otro',
-  build(){
-    const EM=['alegría','tristeza','enfado','miedo','sorpresa','asco'];
-    const faces=[['😀','alegría'],['😢','tristeza'],['😠','enfado'],['😨','miedo'],['😲','sorpresa'],['🤢','asco']];
-    const sit=[
-      ['Te regalan justo lo que querías.','alegría'],['Se rompe tu juguete favorito.','tristeza'],['Alguien te quita tu sitio en la fila a propósito.','enfado'],
-      ['Estás solo en una habitación muy oscura.','miedo'],['Abres una caja y salta un muñeco de resorte.','sorpresa'],['Encuentras comida podrida en la nevera.','asco']];
-    const qs=[];
-    sample(faces,3).forEach(([f,n])=>qs.push(Qf('¿Qué emoción muestra esta cara?',EM,n,{vis:`<div class="emo">${f}</div>`,cols:3,exp:`Es <b>${n}</b>.`})));
-    sample(sit,3).forEach(([s,n])=>qs.push(Qf(`<b>${s}</b><br>¿Cómo te sientes?`,EM,n,{cols:3,exp:`Lo normal es sentir <b>${n}</b>.`})));
-    qs.push(Qc('Un compañero está triste. ¿Qué haces?','Le pregunto qué le pasa y me quedo con él',['Me río de él','Me voy sin decir nada','Le digo que deje de llorar'],{exp:'Ponerse en el lugar del otro se llama <b>empatía</b>.'}));
-    qs.push(Qc('Ponerte en el lugar de otra persona y entender lo que siente se llama…','empatía',['envidia','prisa','timidez'],{exp:'La <b>empatía</b> nos ayuda a ser buenos amigos.'}));
-    qs.push(Qc('Cuando me equivoco…','aprendo del error y lo vuelvo a intentar',['me rindo para siempre','digo que soy un desastre','me enfado con todos'],{exp:'Equivocarse es parte de aprender. ¡La <b>autoestima</b> se cuida!'}));
-    qs.push(Qc('Tener autoestima es…','quererse y confiar en uno mismo',['creerse mejor que los demás','no cometer errores nunca','tener muchos juguetes'],{exp:'La <b>autoestima</b> es valorarte como eres.'}));
-    return shuffle(qs);
-  }});
-
-const jPalAgua=juego(VAL_,{id:'agua',n:'Agua y palabras',i:'💧',d:'Cuidar el agua y la importancia de las palabras',
-  build(){
-    const Q=[
-      Qc('Mientras me cepillo los dientes…','cierro el grifo',['dejo el grifo abierto','lleno una bañera','juego con el agua'],{exp:'Cerrar el grifo ahorra muchos litros de agua.'}),
-      Qc('Para ahorrar agua es mejor…','ducharse',['bañarse en la bañera llena','dejar correr el agua','lavar el coche cada día'],{exp:'Una ducha corta gasta menos agua que un baño.'}),
-      Qc('El agua del planeta es…','un tesoro que hay que cuidar',['infinita, da igual gastarla','solo de los mayores','algo sin importancia'],{exp:'El agua dulce es limitada: ¡a cuidarla!'}),
-      Qc('Si veo un grifo goteando…','lo cierro bien o aviso a un adulto',['lo dejo así','lo abro más','me voy corriendo'],{exp:'Una gota cada segundo pierde muchos litros al día.'}),
-      Qc('Una palabra amable puede…','alegrarle el día a alguien',['hacer que llueva','romper un cristal','apagar la luz'],{exp:'Las palabras importan: pueden <b>ayudar</b> o <b>hacer daño</b>.'}),
-      Qc('Si digo algo que molesta a un compañero, lo mejor es…','pedirle perdón',['reírme','esconderme','repetirlo más fuerte'],{exp:'Pedir perdón arregla muchos enfados.'}),
-      Qc('Las palabras “por favor” y “gracias” se llaman palabras…','mágicas (de cortesía)',['prohibidas','secretas','difíciles'],{exp:'Son palabras de <b>cortesía</b>: hacen la convivencia más fácil.'}),
-      Qc('Cuando un amigo me cuenta un secreto…','lo guardo y no se lo cuento a nadie',['se lo cuento a toda la clase','lo escribo en la pizarra','lo grito en el patio'],{exp:'Guardar un secreto es ser <b>de fiar</b>.'}),
-    ];
-    return Q;
-  }});
-
-const jRel=juego(VAL_,{id:'religion',n:'Perdón, Adviento y derechos',i:'🕯️',d:'El buen samaritano, la Navidad y los derechos del niño',
-  build(){
-    const Q=[
-      Qc('En la parábola del buen samaritano, ¿quién ayudó al hombre herido?','Un samaritano',['Un soldado','Un rey','Nadie'],{exp:'El <b>samaritano</b> se paró, le curó las heridas y lo cuidó.'}),
-      Qc('¿Qué hicieron un sacerdote y un levita al ver al herido?','Pasaron de largo sin ayudar',['Lo curaron','Llamaron a un médico','Le dieron comida'],{exp:'Ellos <b>no ayudaron</b>: siguieron su camino.'}),
-      Qc('¿Qué nos enseña el buen samaritano?','A ayudar a todos los que lo necesitan',['A no hablar con extraños','A correr rápido','A no salir de casa'],{exp:'Hay que ayudar a quien lo necesita, sea quien sea.'}),
-      Qc('Perdonar es…','dejar el enfado y dar otra oportunidad',['guardar rencor','vengarse','no hablar nunca más'],{exp:'Perdonar nos hace sentir mejor y mejora la amistad.'}),
-      Qc('El Adviento es el tiempo de preparación para…','la Navidad',['el verano','Halloween','la Semana Santa'],{exp:'El <b>Adviento</b> prepara la llegada de la Navidad.'}),
-      Qc('¿Cuántas semanas dura el Adviento?','cuatro',['dos','seis','diez'],{exp:'Son <b>cuatro</b> semanas, como las cuatro velas de la corona.'}),
-      Qc('La corona de Adviento tiene…','cuatro velas',['dos velas','siete velas','ninguna vela'],{exp:'Cada domingo de Adviento se enciende una vela más.'}),
-      Qc('La Navidad celebra el nacimiento de…','Jesús',['un rey de Oriente','un pastor','un ángel'],{exp:'En Navidad se celebra el nacimiento de <b>Jesús</b> en Belén.'}),
-      Qc('¿En qué ciudad nació Jesús, según el belén?','Belén',['Madrid','Roma','París'],{exp:'Jesús nació en <b>Belén</b>.'}),
-      Qc('Un derecho de todos los niños es…','ir a la escuela y jugar',['trabajar todo el día','no tener nombre','vivir sin familia'],{exp:'Los niños tienen derecho a la educación, a jugar, a tener un nombre y a ser protegidos.'}),
-      Qc('El Día Universal de los Derechos del Niño se celebra el…','20 de noviembre',['1 de enero','25 de diciembre','14 de febrero'],{exp:'Cada <b>20 de noviembre</b> recordamos los derechos de la infancia.'}),
-      Qc('Tener un nombre y una nacionalidad es un…','derecho del niño',['castigo','juego','regalo de cumpleaños'],{exp:'Todos los niños tienen <b>derecho</b> a un nombre y a una nacionalidad.'}),
-    ];
-    return sample(Q,10);
   }});
 
 /* ---------- arranque ---------- */
