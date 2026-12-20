@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>⛏️ Construye la palabra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e8f7ff; --card:#ffffff; --pink:#ff5fa2; --purple:#7a5cff; --green:#2bc48a; --yellow:#ffd23f; --ink:#3b2f5c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Comic Sans MS","Chalkboard SE","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+    user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+  button{font-family:inherit;cursor:pointer;border:0}
+  .hidden{display:none !important}
+
+  /* ---------- Clave ---------- */
+  #login{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+  #login h1{margin:0;font-size:clamp(26px,6vw,40px);text-align:center}
+  .dots{display:flex;gap:14px}
+  .dot{width:26px;height:26px;border-radius:50%;border:4px solid var(--purple);background:#fff;transition:.15s}
+  .dot.on{background:var(--purple)}
+  .pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+  .pad button{height:76px;border-radius:20px;font-size:32px;font-weight:bold;background:var(--card);color:var(--ink);
+    box-shadow:0 5px 0 #c9dcf0;transition:transform .05s}
+  .pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #c9dcf0}
+  .pad .del{background:#ffe3ee;box-shadow:0 5px 0 #ffc2d9}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+  .shake{animation:shake .4s}
+  #loginMsg{height:24px;color:#d12f6b;font-weight:bold}
+
+  /* ---------- Juego ---------- */
+  #game{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:10px 10px 18px;gap:10px}
+  .top{width:100%;max-width:600px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .stars{font-size:22px;font-weight:bold;background:var(--card);padding:6px 14px;border-radius:20px;box-shadow:0 3px 0 #c9dcf0}
+  .mode{background:var(--yellow);color:var(--ink);font-size:16px;font-weight:bold;padding:8px 14px;border-radius:20px;box-shadow:0 4px 0 #e0b522}
+  .pic{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:28px;padding:10px 22px;box-shadow:0 8px 0 #c9dcf0}
+  #emoji{font-size:clamp(90px,24vw,150px);line-height:1.1}
+  #bSpeak{background:var(--purple);box-shadow:0 5px 0 #5a40d0;color:#fff;font-size:34px;width:70px;height:70px;border-radius:50%}
+  #bSpeak:active{transform:translateY(4px);box-shadow:none}
+  .slots{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:600px;min-height:70px}
+  .slot{width:clamp(44px,12vw,64px);height:clamp(54px,14vw,76px);border-radius:14px;background:var(--card);
+    border:4px dashed #b6a8ff;display:flex;align-items:center;justify-content:center;
+    font-size:clamp(30px,8vw,44px);font-weight:bold;color:var(--ink)}
+  .slot.cur{border-color:var(--pink);background:#fff0f7}
+  .slot.fill{border:4px solid var(--green);background:#e7fff4;animation:pop .25s}
+  @keyframes pop{from{transform:scale(.6)}to{transform:scale(1)}}
+  #msg{min-height:34px;font-size:clamp(20px,5vw,28px);font-weight:bold;color:var(--green);text-align:center}
+  #msg.bad{color:#d12f6b}
+  .tiles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:600px}
+  .tile{width:clamp(48px,13vw,66px);height:clamp(48px,13vw,66px);border-radius:16px;font-size:clamp(24px,6.5vw,32px);font-weight:bold;
+    background:var(--card);color:var(--ink);box-shadow:0 5px 0 #c9dcf0}
+  .tile:active{transform:translateY(4px);box-shadow:none}
+  .tile.hint{background:var(--yellow);animation:wig .4s 3}
+  @keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+  .actions button{font-size:clamp(16px,4.2vw,22px);font-weight:bold;padding:12px 18px;border-radius:20px;color:#fff}
+  #bHint{background:var(--pink);box-shadow:0 5px 0 #d13d80}
+  #bNext{background:var(--green);box-shadow:0 5px 0 #1d9b6a;opacity:.45}
+  #bNext.ready{opacity:1;animation:pulse .8s infinite alternate}
+  .actions button:active{transform:translateY(4px);box-shadow:none}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+
+  .score-pop{position:fixed;font-size:30px;font-weight:bold;pointer-events:none;z-index:10;animation:floatup 1s ease-out forwards;
+    text-shadow:0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff}
+  .score-pop.good{color:var(--green)}
+  .score-pop.bad{color:#d12f6b}
+  @keyframes floatup{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-70px);opacity:0}}
+  #msg small{display:block;font-size:.7em;color:var(--ink);font-weight:normal}
+
+  .confetti{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
+
+  /* =====================================================
+     TEMA DE BLOQUES (mundo de cubos, picos y diamantes)
+     ===================================================== */
+  body{
+    font-family:"VT323","Courier New",Courier,monospace;color:#fff;
+    background-color:#7a5636;
+    background-image:
+      linear-gradient(45deg,rgba(0,0,0,.16) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.16) 75%),
+      linear-gradient(45deg,rgba(0,0,0,.16) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.16) 75%);
+    background-size:48px 48px;background-position:0 0,24px 24px;
+  }
+  body::before{ /* franja de hierba arriba */
+    content:"";position:fixed;left:0;right:0;top:0;height:24px;z-index:20;
+    background:linear-gradient(#6fc83f 0 65%,#4f9a2c 65%);border-bottom:4px solid #2f6a1b;
+  }
+  #login,#game{padding-top:44px}
+  #login h1{font-size:clamp(34px,8vw,50px);text-shadow:3px 3px 0 #1d1208}
+  #loginMsg{color:#ffa3a3;text-shadow:2px 2px 0 #1d1208;font-size:24px}
+
+  /* paneles tipo inventario */
+  .stars,.pic{
+    border-radius:0;background:#c6c6c6;color:#2b2b2b;
+    border:4px solid;border-color:#fff #555 #555 #fff;box-shadow:5px 5px 0 rgba(0,0,0,.45);
+  }
+  .stars{font-size:30px}
+
+  /* botones de piedra */
+  .pad button,.tile,#bSpeak,#bHint{
+    border-radius:0;background:#7d7d7d;color:#fff;text-shadow:3px 3px 0 #3b3b3b;
+    border:4px solid;border-color:#b5b5b5 #3b3b3b #3b3b3b #b5b5b5;box-shadow:none;
+  }
+  .pad button{font-size:44px}
+  .pad button:hover,.tile:hover,#bSpeak:hover,#bHint:hover{background:#6f7fc4}
+  .pad button:active,.tile:active,#bSpeak:active,#bHint:active{transform:translateY(3px);box-shadow:none}
+  .pad .del{background:#a43232;border-color:#e58a8a #5a1414 #5a1414 #e58a8a}
+  #bSpeak{width:74px;height:74px;font-size:34px}
+  .dot{border-radius:0;border:4px solid #fff;background:#3b3b3b}
+  .dot.on{background:#7ef03a}
+  .mode{
+    border-radius:0;background:#e8c84a;color:#4a3600;font-size:24px;
+    border:4px solid;border-color:#fff1a8 #8a6d10 #8a6d10 #fff1a8;box-shadow:none;
+  }
+
+  /* casillas del inventario donde se colocan las letras */
+  .slot{
+    border-radius:0;background:#8b8b8b;color:#fff;text-shadow:3px 3px 0 #3b3b3b;
+    border:4px solid;border-color:#373737 #fff #fff #373737;font-size:clamp(38px,10vw,54px);
+  }
+  .slot.cur{background:#a8a8a8;border-color:#ffe14d}
+  .slot.fill{background:#3c9a2c;border-color:#8ee26e #1d5714 #1d5714 #8ee26e}
+  .tile{font-size:clamp(32px,8.5vw,42px)}
+  .tile.hint{color:#4a3600;text-shadow:none}
+
+  /* textos y botones de acción */
+  #msg{font-size:clamp(26px,6.5vw,34px);color:#9dff6a;text-shadow:3px 3px 0 #1d1208}
+  #msg.bad{color:#ffa3a3}
+  #msg small{color:#fff;font-size:.65em;text-shadow:2px 2px 0 #1d1208}
+  .actions button{border-radius:0;font-size:clamp(26px,6.5vw,34px)}
+  #bNext{
+    background:#3c9a2c;text-shadow:3px 3px 0 #1d5714;
+    border:4px solid;border-color:#8ee26e #1d5714 #1d5714 #8ee26e;box-shadow:none;
+  }
+  .actions button:active{transform:translateY(3px);box-shadow:none}
+  .score-pop{font-size:42px;text-shadow:3px 3px 0 #1d1208}
+  .score-pop.good{color:#7ef03a}
+  .score-pop.bad{color:#ff9a9a}
+</style>
+</head>
+<body>
+
+<!-- ============ CLAVE ============ -->
+<section id="login">
+  <h1>🔒 Abre el cofre: escribe la clave</h1>
+  <div class="dots" id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div id="loginMsg"></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<!-- ============ JUEGO ============ -->
+<section id="game" class="hidden">
+  <div class="top">
+    <div class="stars">💎 <span id="scoreCount">0</span> &nbsp; 🧱 <span id="starCount">0</span></div>
+    <button class="mode" id="bMode">🔤 Pocas letras</button>
+  </div>
+  <div class="pic">
+    <div id="emoji"></div>
+    <button id="bSpeak" aria-label="Escuchar la palabra">🔊</button>
+  </div>
+  <div class="slots" id="slots"></div>
+  <div id="msg"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="actions">
+    <button id="bHint">💡 Pista</button>
+    <button id="bNext">Siguiente ➡️</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========== CONFIGURACIÓN =========== */
+  var CLAVE = "0000";   // <- cambia aquí la contraseña si quieres
+  var LETRAS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+  var NOMBRES = {A:"a",B:"be",C:"ce",D:"de",E:"e",F:"efe",G:"ge",H:"hache",I:"i",J:"jota",K:"ka",L:"ele",M:"eme",
+                 N:"ene","Ñ":"eñe",O:"o",P:"pe",Q:"cu",R:"erre",S:"ese",T:"te",U:"u",V:"uve",W:"uve doble",X:"equis",Y:"ye",Z:"zeta"};
+  // Para añadir palabras: ["palabra","emoji"]. Se admiten tildes y la ñ.
+  var PALABRAS = [
+    ["sol","☀️"],["pan","🍞"],["pez","🐟"],["oso","🐻"],["ojo","👁️"],["uva","🍇"],["mar","🌊"],["luz","💡"],
+    ["casa","🏠"],["gato","🐱"],["luna","🌙"],["flor","🌸"],["rana","🐸"],["vaca","🐮"],["pato","🦆"],["tren","🚆"],
+    ["mano","✋"],["nube","☁️"],["bici","🚲"],["silla","🪑"],["perro","🐶"],["barco","🚢"],["avión","✈️"],["queso","🧀"],
+    ["libro","📖"],["coche","🚗"],["leche","🥛"],["fresa","🍓"],["árbol","🌳"],["pizza","🍕"],["tortuga","🐢"],
+    ["helado","🍦"],["manzana","🍎"],["plátano","🍌"],["estrella","⭐"],["mariposa","🦋"],["piña","🍍"],["jirafa","🦒"]
+  ];
+  var FRASES_OK = ["¡Muy bien!","¡Bloque colocado!","¡Genial!","¡Perfecto!","¡Qué gran constructora!","¡Eres una campeona!"];
+
+  /* =========== UTILIDADES =========== */
+  function $(id){return document.getElementById(id);}
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;} }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+  function base(c){
+    c = c.toUpperCase();
+    if(c==="Ñ") return "Ñ";
+    return c.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  }
+
+  /* =========== CLAVE =========== */
+  var entered = "";
+  var pad = $("pad");
+  ["1","2","3","4","5","6","7","8","9","⌫","0"].forEach(function(k){
+    var b = document.createElement("button");
+    b.textContent = k;
+    if(k==="⌫") b.className="del";
+    b.addEventListener("click", function(){ k==="⌫" ? back() : press(k); });
+    pad.appendChild(b);
+  });
+  function paintDots(){
+    var d = document.querySelectorAll("#dots .dot");
+    for(var i=0;i<d.length;i++) d[i].classList.toggle("on", i<entered.length);
+  }
+  function back(){ entered = entered.slice(0,-1); paintDots(); $("loginMsg").textContent=""; }
+  function press(n){
+    if(entered.length>=CLAVE.length) return;
+    entered += n; paintDots();
+    if(entered.length===CLAVE.length){
+      if(entered===CLAVE){ enter(); }
+      else{
+        $("loginMsg").textContent = "Ups, inténtalo otra vez";
+        var dots=$("dots"); dots.classList.remove("shake"); void dots.offsetWidth; dots.classList.add("shake");
+        setTimeout(function(){ entered=""; paintDots(); }, 450);
+      }
+    }
+  }
+  document.addEventListener("keydown", function(e){
+    if(!$("login").classList.contains("hidden")){
+      if(/^[0-9]$/.test(e.key)) press(e.key);
+      else if(e.key==="Backspace") back();
+    }else{
+      if(e.ctrlKey||e.metaKey||e.altKey) return;
+      var k = e.key;
+      if(k && k.length===1 && /[a-zñáéíóúü]/i.test(k)) tap(base(k));
+    }
+  });
+
+  function enter(){
+    $("login").classList.add("hidden");
+    $("game").classList.remove("hidden");
+    initGame();
+  }
+
+  /* =========== JUEGO =========== */
+  var queue = [], qi = 0, word = "", chars = [], pos = 0, wrong = 0, done = false;
+  var hechas = {}, stars = 0, started = false, completo = false;
+  var score = 0, mistakes = 0;
+  // Puntos: letra bien +10, letra mal -5 (nunca baja de 0),
+  // y al acabar la palabra hay premio aunque se haya fallado.
+  var PTS_OK = 10, PTS_MAL = 5, BONUS = [20, 10, 5]; // sin fallos, hasta 2 fallos, más fallos
+
+  try{ hechas = JSON.parse(store("palabras_hechas")||"{}"); }catch(e){ hechas = {}; }
+  stars = Object.keys(hechas).length;
+  score = parseInt(store("palabras_puntos"),10) || 0;
+
+  function addScore(n){
+    score = Math.max(0, score + n);
+    store("palabras_puntos", String(score));
+    paintStars();
+  }
+  function pop(text, good, el){
+    var r = el ? el.getBoundingClientRect() : {left:innerWidth/2, top:innerHeight/2, width:0, height:0};
+    var s = document.createElement("span");
+    s.className = "score-pop " + (good ? "good" : "bad");
+    s.textContent = text;
+    s.style.left = (r.left + r.width/2) + "px";
+    s.style.top = (r.top + r.height/2) + "px";
+    document.body.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 1000);
+  }
+
+  function buildQueue(){
+    // Orden totalmente aleatorio, solo con palabras de MIN_LETRAS letras o más
+    var MIN_LETRAS = 4;
+    queue = shuffle(PALABRAS.filter(function(p){ return p[0].length >= MIN_LETRAS; }));
+  }
+
+  function initGame(){
+    if(started) return; started = true;
+    buildQueue();
+    $("bSpeak").addEventListener("click", function(){ say(word); });
+    $("bHint").addEventListener("click", hint);
+    $("bNext").addEventListener("click", function(){ if(done) next(); });
+    $("bMode").addEventListener("click", function(){
+      completo = !completo;
+      $("bMode").textContent = completo ? "🔤 Todo el abecedario" : "🔤 Pocas letras";
+      buildTiles();
+    });
+    loadWord(true);
+  }
+
+  function setMsg(t, bad){ var m=$("msg"); m.textContent=t; m.classList.toggle("bad", !!bad); }
+
+  function loadWord(speakIt){
+    var p = queue[qi];
+    word = p[0]; chars = word.split(""); pos = 0; wrong = 0; mistakes = 0; done = false;
+    $("emoji").textContent = p[1];
+    $("bNext").classList.remove("ready");
+    setMsg("");
+    buildSlots();
+    buildTiles();
+    paintStars();
+    if(speakIt) say(word);
+  }
+
+  function buildSlots(){
+    var s = $("slots"); s.innerHTML = "";
+    chars.forEach(function(){
+      var d = document.createElement("div");
+      d.className = "slot";
+      s.appendChild(d);
+    });
+    paintSlots();
+  }
+  function paintSlots(){
+    var s = $("slots").children;
+    for(var i=0;i<s.length;i++) s[i].classList.toggle("cur", i===pos && !done);
+  }
+
+  function buildTiles(){
+    var t = $("tiles"); t.innerHTML = "";
+    var set;
+    if(completo){
+      set = LETRAS.slice();
+    }else{
+      var inWord = [];
+      chars.forEach(function(c){ var b=base(c); if(inWord.indexOf(b)<0) inWord.push(b); });
+      var extra = Math.max(3, 7 - inWord.length);
+      var others = shuffle(LETRAS.filter(function(l){ return inWord.indexOf(l)<0; })).slice(0, extra);
+      set = shuffle(inWord.concat(others));
+    }
+    set.forEach(function(l){
+      var b = document.createElement("button");
+      b.className = "tile"; b.textContent = l; b.setAttribute("data-l", l);
+      b.addEventListener("click", function(){ tap(l, b); });
+      t.appendChild(b);
+    });
+  }
+
+  function tileFor(l){ return document.querySelector('.tile[data-l="'+l+'"]'); }
+
+  function tap(l, el){
+    if(done) return;
+    var need = base(chars[pos]);
+    el = el || tileFor(l);
+    if(l === need){
+      var slot = $("slots").children[pos];
+      slot.textContent = chars[pos].toUpperCase();
+      slot.classList.add("fill");
+      pos++; wrong = 0;
+      addScore(PTS_OK);
+      pop("+" + PTS_OK, true, slot);
+      setMsg("");
+      clearHints();
+      if(pos >= chars.length){ success(); }
+      else{ paintSlots(); say(NOMBRES[l]); }
+    }else{
+      wrong++; mistakes++;
+      if(score > 0) pop("-" + Math.min(PTS_MAL, score), false, el);
+      addScore(-PTS_MAL);
+      setMsg("Mmm, prueba otra 🙂", true);
+      if(el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
+      if(wrong >= 2) hint();
+    }
+  }
+
+  function clearHints(){
+    var h = document.querySelectorAll(".tile.hint");
+    for(var i=0;i<h.length;i++) h[i].classList.remove("hint");
+  }
+  function hint(){
+    if(done) return;
+    clearHints();
+    var t = tileFor(base(chars[pos]));
+    if(t){ t.classList.add("hint"); setTimeout(function(){ t.classList.remove("hint"); }, 1800); }
+  }
+
+  function success(){
+    done = true;
+    paintSlots();
+    if(!hechas[word]){ hechas[word] = 1; stars++; store("palabras_hechas", JSON.stringify(hechas)); }
+    var nivel = mistakes === 0 ? 0 : (mistakes <= 2 ? 1 : 2);
+    var bonus = BONUS[nivel];
+    addScore(bonus);
+    var estrellas = ["⛏️ Pico de diamante 💎","⛏️ Pico de hierro","⛏️ Pico de madera"][nivel];
+    var extra = mistakes === 0 ? "¡Sin fallos!" : (mistakes === 1 ? "Solo 1 fallo" : mistakes + " fallos");
+    var frase = FRASES_OK[Math.floor(Math.random()*FRASES_OK.length)];
+    setMsg(frase + " " + estrellas);
+    var sm = document.createElement("small");
+    sm.textContent = extra + " · premio +" + bonus + " puntos";
+    $("msg").appendChild(sm);
+    $("bNext").classList.add("ready");
+    confetti();
+    say(frase + " " + word);
+  }
+
+  function next(){
+    qi++;
+    if(qi >= queue.length){ buildQueue(); qi = 0; }
+    loadWord(true);
+  }
+
+  function paintStars(){ $("starCount").textContent = stars; $("scoreCount").textContent = score; }
+
+  /* ----- voz y confeti ----- */
+  function say(t){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = "es-ES"; u.rate = 0.85; u.pitch = 1.15;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function confetti(){
+    var em = ["💎","⭐","✨","🟩","⛏️","🧱","❤️"];
+    for(var i=0;i<26;i++){
+      var s = document.createElement("span");
+      s.className = "confetti";
+      s.textContent = em[Math.floor(Math.random()*em.length)];
+      s.style.left = Math.random()*100 + "vw";
+      s.style.animationDuration = (1.8 + Math.random()*1.6) + "s";
+      s.style.animationDelay = (Math.random()*0.5) + "s";
+      document.body.appendChild(s);
+      (function(n){ setTimeout(function(){ n.remove(); }, 4200); })(s);
+    }
+  }
+})();
+</script>
+</body>
+</html>

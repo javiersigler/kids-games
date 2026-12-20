@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>⛏️ Mina de palabras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#fff6e5; --card:#ffffff; --pink:#ff5fa2; --purple:#6c4df0; --green:#22b57a; --yellow:#ffd23f; --red:#e0405f; --ink:#33284f;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Trebuchet MS","Comic Sans MS","Chalkboard SE",sans-serif;
+    user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+  button{font-family:inherit;cursor:pointer;border:0}
+  .hidden{display:none !important}
+  section{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 24px;gap:12px}
+
+  /* ---------- Clave ---------- */
+  #login{justify-content:center;gap:18px}
+  #login h1{margin:0;font-size:clamp(26px,6vw,40px);text-align:center}
+  .dots{display:flex;gap:14px}
+  .dot{width:26px;height:26px;border-radius:50%;border:4px solid var(--purple);background:#fff;transition:.15s}
+  .dot.on{background:var(--purple)}
+  .pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+  .pad button{height:76px;border-radius:20px;font-size:32px;font-weight:bold;background:var(--card);color:var(--ink);
+    box-shadow:0 5px 0 #e3d9c2;transition:transform .05s}
+  .pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #e3d9c2}
+  .pad .del{background:#ffe3ee;box-shadow:0 5px 0 #ffc2d9}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+  .shake{animation:shake .4s}
+  #loginMsg{height:24px;color:#d12f6b;font-weight:bold}
+
+  /* ---------- Menú ---------- */
+  #menu h1{margin:4px 0 0;font-size:clamp(28px,7vw,44px);text-align:center}
+  #menu p.sub{margin:0;text-align:center;font-size:clamp(16px,4vw,20px)}
+  .total{font-size:22px;font-weight:bold;background:var(--card);padding:6px 18px;border-radius:20px;box-shadow:0 3px 0 #e3d9c2}
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%;max-width:640px}
+  .lvl{background:var(--card);border-radius:22px;padding:14px 10px;text-align:center;box-shadow:0 6px 0 #e3d9c2;color:var(--ink)}
+  .lvl:active{transform:translateY(4px);box-shadow:0 2px 0 #e3d9c2}
+  .lvl .ic{font-size:44px;line-height:1.1}
+  .lvl .nm{font-size:22px;font-weight:bold;margin:4px 0}
+  .lvl .st{font-size:18px;letter-spacing:2px}
+  .lvl.mix{background:var(--yellow);box-shadow:0 6px 0 #e0b522}
+
+  /* ---------- Ronda ---------- */
+  .top{width:100%;max-width:640px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .chip{font-size:20px;font-weight:bold;background:var(--card);padding:6px 14px;border-radius:20px;box-shadow:0 3px 0 #e3d9c2}
+  #bHome{font-size:22px;background:var(--card);border-radius:50%;width:46px;height:46px;box-shadow:0 3px 0 #e3d9c2}
+  .bar{width:100%;max-width:640px;height:14px;background:#ecdfc3;border-radius:10px;overflow:hidden}
+  #barFill{height:100%;width:0;background:var(--green);border-radius:10px;transition:width .3s}
+  .card{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:28px;padding:12px 24px;box-shadow:0 8px 0 #e3d9c2;max-width:640px;width:100%;justify-content:center;flex-wrap:wrap}
+  #emoji{font-size:clamp(80px,22vw,130px);line-height:1.1}
+  #wordTxt{font-size:clamp(40px,11vw,72px);font-weight:bold;letter-spacing:2px}
+  .gap{display:inline-block;min-width:1.1em;padding:0 .1em;border-bottom:6px solid var(--purple);color:var(--purple);text-align:center;margin:0 2px;animation:blink 1s infinite alternate}
+  @keyframes blink{from{background:transparent}to{background:#ece7ff}}
+  .gap.ok{color:var(--green);border-color:var(--green);animation:none;background:#e7fff4}
+  .gap.bad{color:var(--red);border-color:var(--red);animation:none;background:#ffe9ee}
+  #bSpeak{background:var(--purple);box-shadow:0 5px 0 #4a31c4;color:#fff;font-size:30px;width:62px;height:62px;border-radius:50%}
+  #bSpeak:active{transform:translateY(4px);box-shadow:none}
+  .retry{font-size:16px;font-weight:bold;color:var(--purple);min-height:22px}
+  .opts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:100%;max-width:640px}
+  .opt{flex:1 1 120px;max-width:200px;height:84px;border-radius:22px;font-size:clamp(30px,8vw,42px);font-weight:bold;background:var(--card);color:var(--ink);box-shadow:0 6px 0 #e3d9c2}
+  .opt:active:not(:disabled){transform:translateY(5px);box-shadow:0 1px 0 #e3d9c2}
+  .opt:disabled{opacity:.55}
+  .opt.right{background:#d9fbe9;box-shadow:0 6px 0 #9be0bf;opacity:1}
+  .opt.wrong{background:#ffe0e7;box-shadow:0 6px 0 #f2a9b8;opacity:1}
+  #fb{min-height:34px;font-size:clamp(20px,5vw,26px);font-weight:bold;text-align:center}
+  #fb.good{color:var(--green)} #fb.bad{color:var(--red)}
+  .rule{max-width:640px;width:100%;background:#fff;border-left:8px solid var(--yellow);border-radius:14px;padding:12px 16px;font-size:clamp(16px,4vw,19px);line-height:1.4;box-shadow:0 3px 0 #e3d9c2}
+  .big{font-size:clamp(18px,4.5vw,24px);font-weight:bold;padding:14px 26px;border-radius:22px;color:#fff;background:var(--green);box-shadow:0 5px 0 #168a5b}
+  .big:active{transform:translateY(4px);box-shadow:none}
+  .big.alt{background:var(--purple);box-shadow:0 5px 0 #4a31c4}
+
+  /* ---------- Resumen ---------- */
+  #summary{justify-content:center;text-align:center}
+  #summary h2{margin:0;font-size:clamp(28px,7vw,44px)}
+  #sumStars{font-size:clamp(50px,14vw,90px)}
+  #sumInfo{font-size:clamp(18px,4.5vw,24px);font-weight:bold}
+  #sumReview{max-width:640px;width:100%}
+  #sumReview h3{margin:6px 0;font-size:20px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .chips span{background:var(--card);padding:8px 14px;border-radius:16px;font-size:22px;font-weight:bold;box-shadow:0 3px 0 #e3d9c2}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+  .score-pop{position:fixed;font-size:30px;font-weight:bold;pointer-events:none;z-index:10;animation:floatup 1s ease-out forwards;
+    text-shadow:0 2px 0 #fff,0 -2px 0 #fff,2px 0 0 #fff,-2px 0 0 #fff;color:var(--green)}
+  @keyframes floatup{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-70px);opacity:0}}
+  .confetti{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
+
+  /* =====================================================
+     TEMA DE BLOQUES (mundo de cubos, picos y diamantes)
+     ===================================================== */
+  body{
+    font-family:"VT323","Courier New",Courier,monospace;color:#fff;
+    background-color:#7a5636;
+    background-image:
+      linear-gradient(45deg,rgba(0,0,0,.16) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.16) 75%),
+      linear-gradient(45deg,rgba(0,0,0,.16) 25%,transparent 25%,transparent 75%,rgba(0,0,0,.16) 75%);
+    background-size:48px 48px;background-position:0 0,24px 24px;
+  }
+  body::before{ /* franja de hierba arriba */
+    content:"";position:fixed;left:0;right:0;top:0;height:24px;z-index:20;
+    background:linear-gradient(#6fc83f 0 65%,#4f9a2c 65%);border-bottom:4px solid #2f6a1b;
+  }
+  section{padding-top:40px}
+  h1,h2,h3,#menu p.sub,#sumInfo,#fb,.retry{text-shadow:3px 3px 0 #1d1208}
+  #fb{font-size:clamp(26px,6.5vw,34px)}
+  #fb.good{color:#9dff6a} #fb.bad{color:#ffa3a3}
+  .retry{color:#ffe14d;font-size:22px}
+  #login h1{font-size:clamp(34px,8vw,50px)}
+  #menu h1{font-size:clamp(36px,9vw,58px)}
+  #menu p.sub{font-size:clamp(22px,5vw,28px)}
+  #sumInfo{font-size:clamp(24px,5.5vw,32px)}
+  #loginMsg{color:#ffa3a3;text-shadow:2px 2px 0 #1d1208;font-size:24px}
+
+  /* paneles tipo inventario */
+  .chip,.total,#bHome,.card,.lvl,.rule,.chips span{
+    border-radius:0;background:#c6c6c6;color:#2b2b2b;
+    border:4px solid;border-color:#fff #555 #555 #fff;box-shadow:5px 5px 0 rgba(0,0,0,.45);
+  }
+  .chip,.total{font-size:28px}
+  #bHome{width:50px;height:50px;font-size:24px}
+  .lvl:active{transform:translate(3px,3px);box-shadow:2px 2px 0 rgba(0,0,0,.45)}
+  .lvl .nm{font-size:32px}
+  .lvl .st{font-size:24px}
+  .lvl.mix{background:#e8c84a}
+  .rule{border-left:10px solid #e8c84a;font-size:clamp(21px,5vw,25px)}
+  .chips span{font-size:30px}
+  #wordTxt{font-size:clamp(56px,15vw,94px);letter-spacing:3px}
+  .card{padding:12px 26px}
+
+  /* barra de experiencia */
+  .bar{height:24px;border-radius:0;background:#1d1d1d;border:3px solid;border-color:#555 #aaa #aaa #555;padding:2px}
+  #barFill{border-radius:0;background:linear-gradient(#b4ff6a 0 50%,#52c21c 50%)}
+
+  /* botones de piedra */
+  .opt,.pad button,#bSpeak,.big.alt{
+    border-radius:0;background:#7d7d7d;color:#fff;text-shadow:3px 3px 0 #3b3b3b;
+    border:4px solid;border-color:#b5b5b5 #3b3b3b #3b3b3b #b5b5b5;box-shadow:none;
+  }
+  .opt{font-size:clamp(38px,10vw,54px)}
+  .opt:hover:not(:disabled),.pad button:hover,#bSpeak:hover,.big.alt:hover{background:#6f7fc4}
+  .opt:active:not(:disabled),.pad button:active,#bSpeak:active,.big.alt:active{transform:translateY(3px);box-shadow:none}
+  .opt.right{background:#3c9a2c;border-color:#8ee26e #1d5714 #1d5714 #8ee26e;box-shadow:none}
+  .opt.wrong{background:#a43232;border-color:#e58a8a #5a1414 #5a1414 #e58a8a;box-shadow:none}
+  .pad button{font-size:44px}
+  .pad .del{background:#a43232;border-color:#e58a8a #5a1414 #5a1414 #e58a8a}
+  #bSpeak{width:66px;height:66px;font-size:32px}
+  .big{
+    border-radius:0;background:#3c9a2c;color:#fff;text-shadow:3px 3px 0 #1d5714;font-size:clamp(26px,6.5vw,34px);
+    border:4px solid;border-color:#8ee26e #1d5714 #1d5714 #8ee26e;box-shadow:none;
+  }
+  .big:active{transform:translateY(3px);box-shadow:none}
+  .big.alt{font-size:clamp(26px,6.5vw,34px)}
+  .dot{border-radius:0;border:4px solid #fff;background:#3b3b3b}
+  .dot.on{background:#7ef03a}
+  .gap{color:#3b6fe0;border-bottom-color:#3b6fe0}
+  .gap.ok{color:#2a8a1f;border-bottom-color:#2a8a1f}
+  .gap.bad{color:#c03030;border-bottom-color:#c03030}
+  .score-pop{color:#7ef03a;font-size:40px;text-shadow:3px 3px 0 #1d1208}
+
+  /* picos y rangos */
+  .pico{display:inline-block;padding:3px 10px;font-size:24px;letter-spacing:1px;text-shadow:none;
+    border:3px solid;border-color:rgba(255,255,255,.65) rgba(0,0,0,.55) rgba(0,0,0,.55) rgba(255,255,255,.65)}
+  .pico.big{font-size:clamp(34px,9vw,52px);padding:10px 24px;box-shadow:5px 5px 0 rgba(0,0,0,.45)}
+  .pico.sin{background:#6b6b6b;color:#e0e0e0}
+  #sumStars{font-size:inherit;margin:6px 0}
+  .rank{width:100%;max-width:420px;text-align:center;font-size:30px;text-shadow:3px 3px 0 #1d1208}
+  .rank small{display:block;font-size:22px;margin-top:2px}
+  .rank .bar{margin:6px 0 2px}
+  .bar .fill{height:100%;background:linear-gradient(#b4ff6a 0 50%,#52c21c 50%)}
+</style>
+</head>
+<body>
+
+<!-- ============ CLAVE ============ -->
+<section id="login">
+  <h1>🔒 Abre el cofre: escribe la clave</h1>
+  <div class="dots" id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div id="loginMsg"></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<!-- ============ MENÚ ============ -->
+<section id="menu" class="hidden">
+  <h1>⛏️ ¡Mina de palabras!</h1>
+  <p class="sub">Elige una mina y pica la letra que falta</p>
+  <div class="total">💎 <span id="totalPts">0</span> puntos</div>
+  <div class="rank" id="rank"></div>
+  <div class="levels" id="levels"></div>
+</section>
+
+<!-- ============ RONDA ============ -->
+<section id="round" class="hidden">
+  <div class="top">
+    <button id="bHome" aria-label="Volver a los niveles">🏠</button>
+    <div class="chip" id="prog"></div>
+    <div class="chip">💎 <span id="pts">0</span> &nbsp;🔥 <span id="racha">0</span></div>
+  </div>
+  <div class="bar"><div id="barFill"></div></div>
+  <div class="retry" id="retryTag"></div>
+  <div class="card">
+    <div id="emoji"></div>
+    <div id="wordTxt"></div>
+    <button id="bSpeak" aria-label="Escuchar la palabra">🔊</button>
+  </div>
+  <div class="opts" id="opts"></div>
+  <div id="fb"></div>
+  <div class="rule hidden" id="rule"></div>
+  <button class="big hidden" id="bNext">Siguiente ➡️</button>
+</section>
+
+<!-- ============ RESUMEN ============ -->
+<section id="summary" class="hidden">
+  <h2 id="sumTitle"></h2>
+  <div id="sumStars"></div>
+  <div id="sumInfo"></div>
+  <div id="sumReview"></div>
+  <div class="actions">
+    <button class="big" id="bAgain">🔁 Repetir</button>
+    <button class="big alt" id="bMenu">📚 Niveles</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========== CONFIGURACIÓN =========== */
+  var CLAVE = "1111";      // <- cambia aquí la contraseña si quieres
+  var N_RONDA = 10;        // preguntas por ronda
+
+  /* Cada palabra: "patrón con _ |opciones|respuesta|emoji"
+     Para "sin letra" se deja vacía la opción y/o la respuesta (ver nivel de la h). */
+  var NIVELES = [
+    { id:"bv", nombre:"b / v", icono:"🪵",
+      regla:"Después de m siempre va b (hombre, cambio). Antes de l o r va b (globo, bruja). Después de n va v (envío). En el resto de palabras hay que memorizarlas 🧠.",
+      raw:[
+        "ca_allo|b,v|b|🐴","_aca|b,v|v|🐮","u_as|b,v|v|🍇","_arco|b,v|b|🚢","nu_e|b,v|b|☁️","_olcán|b,v|v|🌋",
+        "lo_o|b,v|b|🐺","_estido|b,v|v|👗","_ruja|b,v|b|🧙","lla_e|b,v|v|🔑","glo_o|b,v|b|🎈","_entana|b,v|v|🪟",
+        "a_ión|b,v|v|✈️","_ota|b,v|b|🥾","hue_o|b,v|v|🥚","ár_ol|b,v|b|🌳"
+      ]},
+    { id:"gj", nombre:"g / j", icono:"💎",
+      regla:"Con ga, go, gu va g (gato, gorro, gusano). Con ja, jo, ju va j (jabón, ojo, jugo). Con ge y gi hay que memorizar: ángel, gelatina, girasol… pero conejo, jirafa.",
+      raw:[
+        "_irafa|g,j|j|🦒","_ato|g,j|g|🐱","_abón|g,j|j|🧼","_afas|g,j|g|👓","o_o|g,j|j|👁️","_irasol|g,j|g|🌻",
+        "_ugo|g,j|j|🧃","_usano|g,j|g|🐛","ho_a|g,j|j|🍃","ma_o|g,j|g|🪄","relo_|g,j|j|⌚","via_e|g,j|j|🧳",
+        "án_el|g,j|g|👼","cone_o|g,j|j|🐰","pin_üino|g,j|g|🐧","len_ua|g,j|g|👅","_elatina|g,j|g|🍮","_orro|g,j|g|🧢"
+      ]},
+    { id:"h", nombre:"La h", icono:"🧱",
+      regla:"La h no suena, pero hay que escribirla. Las palabras que empiezan por hue- y hie- siempre llevan h (hueso, huevo, hielo). Con las demás, hay que fijarse bien 👀.",
+      vacio:"sin h",
+      raw:[
+        "_ueso|h,|h|🦴","_uevo|h,|h|🥚","_ormiga|h,|h|🐜","_elado|h,|h|🍦","_oja|h,|h|🍃","_ada|h,|h|🧚",
+        "_oso|h,||🐻","_uva|h,||🍇","_ojo|h,||👁️","_ielo|h,|h|🧊","_ombre|h,|h|👨","_ospital|h,|h|🏥",
+        "_oreja|h,||👂","_erizo|h,||🦔","_isla|h,||🏝️","_uerto|h,|h|🥕","_alcón|h,|h|🦅","_abeja|h,||🐝"
+      ]},
+    { id:"lly", nombre:"ll / y", icono:"💧",
+      regla:"Las palabras acabadas en -illo e -illa se escriben con ll (anillo, bombilla, cuchillo). En las demás, hay que aprender cómo se escriben 👀.",
+      raw:[
+        "ca_e|ll,y|ll|🛣️","po_o|ll,y|ll|🍗","_ave|ll,y|ll|🔑","pla_a|ll,y|y|🏖️","ga_ina|ll,y|ll|🐔","ra_o|ll,y|y|⚡",
+        "estre_a|ll,y|ll|⭐","a_uda|ll,y|y|🆘","ani_o|ll,y|ll|💍","pa_aso|ll,y|y|🤡","_uvia|ll,y|ll|🌧️","_ema|ll,y|y|🍳",
+        "si_a|ll,y|ll|🪑","cuchi_o|ll,y|ll|🔪","_ate|ll,y|y|⛵","ba_ena|ll,y|ll|🐋","ga_o|ll,y|ll|🐓","bombi_a|ll,y|ll|💡"
+      ]},
+    { id:"czqu", nombre:"c / z / qu", icono:"🔥",
+      regla:"Con a, o, u: suena /k/ con c (casa, cosa) y suena /z/ con z (zapato, zorro). Con e, i: suena /k/ con qu (queso, quince) y suena /z/ casi siempre con c (cebra, cielo). Al final de palabra va z (pez, luz).",
+      raw:[
+        "_apato|c,z,qu|z|👟","_ielo|c,z,qu|c|🌌","_eso|c,z,qu|qu|🧀","_ebra|c,z,qu|c|🦓","_anahoria|c,z,qu|z|🥕","pe_|c,z,qu|z|🐟",
+        "lu_|c,z,qu|z|💡","_ocina|c,z,qu|c|🍳","pa_ete|c,z,qu|qu|📦","_inco|c,z,qu|c|5️⃣","_orro|c,z,qu|z|🦊","es_í|c,z,qu|qu|⛷️",
+        "_ereza|c,z,qu|c|🍒","_umo|c,z,qu|z|🧃","bos_e|c,z,qu|qu|🌲","ta_a|c,z,qu|z|☕","fo_a|c,z,qu|c|🦭","cha_eta|c,z,qu|qu|🧥"
+      ]},
+    { id:"rrr", nombre:"r / rr", icono:"🐷",
+      regla:"Entre vocales, la r suena fuerte con rr (perro, carro) y suave con una sola r (pera, toro). Al principio de palabra suena fuerte, pero se escribe con una sola r (ratón, rosa).",
+      raw:[
+        "pe_o|r,rr|rr|🐶","ca_o|r,rr|rr|🚗","to_e|r,rr|rr|🏰","tie_a|r,rr|rr|🌍","_atón|r,rr|r|🐭","co_ona|r,rr|r|👑",
+        "pe_a|r,rr|r|🍐","guita_a|r,rr|rr|🎸","go_a|r,rr|rr|🧢","zo_o|r,rr|rr|🦊","_oca|r,rr|r|🪨","_ana|r,rr|r|🐸",
+        "to_o|r,rr|r|🐂","ja_a|r,rr|rr|🏺","_osa|r,rr|r|🌹"
+      ]},
+    { id:"tilde", nombre:"Tildes", icono:"⛏️",
+      regla:"Si la fuerza cae en la última sílaba y acaba en vocal, n o s, lleva tilde (ca-FÉ, a-vi-ÓN). Si cae en la penúltima y NO acaba en vocal, n o s, lleva tilde (LÁ-piz). Si cae en la antepenúltima, siempre lleva (MÚ-si-ca).",
+      raw:[
+        "_rbol|á,a|á|🌳","caf_|é,e|é|☕","avi_n|ó,o|ó|✈️","mam_|á,a|á|👩","pap_|á,a|á|👨","l_piz|á,a|á|✏️",
+        "sof_|á,a|á|🛋️","cami_n|ó,o|ó|🚚","mel_n|ó,o|ó|🍈","tel_fono|é,e|é|📞","m_sica|ú,u|ú|🎵","m_dico|é,e|é|🩺",
+        "beb_|é,e|é|👶","canci_n|ó,o|ó|🎶","pl_tano|á,a|á|🍌","p_jaro|á,a|á|🐦","m_sa|é,e|e|🍽️","c_sa|á,a|a|🏠",
+        "l_na|ú,u|u|🌙","s_l|ó,o|o|☀️","pel_ta|ó,o|o|⚽","g_to|á,a|a|🐱"
+      ]}
+  ];
+
+  function parse(s, n){
+    var t = s.split("|");
+    return { p:t[0], o:t[1].split(","), a:t[2], e:t[3], n:n, retry:false };
+  }
+  var TODAS = [];
+  NIVELES.forEach(function(n){
+    n.items = n.raw.map(function(s){ return parse(s, n); });
+    TODAS = TODAS.concat(n.items);
+  });
+  var MEZCLA = { id:"mix", nombre:"Mezcla", icono:"🗺️", regla:"", items:TODAS };
+
+  /* =========== PREMIOS: PICOS Y RANGOS =========== */
+  var PICOS = [
+    {n:"madera",    c:"#8b5a2b", t:"#ffffff"},
+    {n:"piedra",    c:"#8a8a8a", t:"#ffffff"},
+    {n:"hierro",    c:"#dcdcdc", t:"#333333"},
+    {n:"oro",       c:"#f5d442", t:"#5a4300"},
+    {n:"diamante",  c:"#4ee0d6", t:"#064b46"},
+    {n:"netherita", c:"#4a3a4f", t:"#ffffff"}
+  ];
+  function pico(i, grande){
+    var p = PICOS[i];
+    var txt = grande ? "Pico de " + p.n : p.n;
+    return '<span class="pico' + (grande ? ' big' : '') + '" style="background:' + p.c + ';color:' + p.t + '">⛏️ ' + txt + '</span>';
+  }
+  var RANGOS = [
+    {min:0,    n:"Aldeano",           i:"🧑‍🌾"},
+    {min:100,  n:"Minero",            i:"⛏️"},
+    {min:300,  n:"Constructor",       i:"🧱"},
+    {min:600,  n:"Explorador",        i:"🧭"},
+    {min:1000, n:"Maestro de la mina",i:"💎"},
+    {min:2000, n:"Leyenda del mundo", i:"👑"}
+  ];
+  function rangoIdx(){
+    var r = 0;
+    for(var i=0;i<RANGOS.length;i++){ if(puntos >= RANGOS[i].min) r = i; }
+    return r;
+  }
+  function paintRank(){
+    var r = rangoIdx(), a = RANGOS[r], s = RANGOS[r+1];
+    var h = "Rango: " + a.i + " " + a.n;
+    if(s){
+      var pct = Math.round((puntos - a.min) / (s.min - a.min) * 100);
+      h += '<div class="bar"><div class="fill" style="width:' + pct + '%"></div></div>' +
+           '<small>Te faltan ' + (s.min - puntos) + ' 💎 para ser ' + s.i + ' ' + s.n + '</small>';
+    }else{
+      h += '<small>¡Rango máximo conseguido! 👑</small>';
+    }
+    $("rank").innerHTML = h;
+  }
+
+  /* =========== UTILIDADES =========== */
+  function $(id){ return document.getElementById(id); }
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;} }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+  function show(id){
+    ["login","menu","round","summary"].forEach(function(s){ $(s).classList.toggle("hidden", s!==id); });
+    window.scrollTo(0,0);
+  }
+  function say(t){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = "es-ES"; u.rate = 0.8; u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function pop(text, el){
+    var r = el ? el.getBoundingClientRect() : {left:innerWidth/2, top:innerHeight/2, width:0, height:0};
+    var s = document.createElement("span");
+    s.className = "score-pop"; s.textContent = text;
+    s.style.left = (r.left + r.width/2) + "px";
+    s.style.top = (r.top + r.height/2) + "px";
+    document.body.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 1000);
+  }
+  function confetti(){
+    var em = ["💎","⭐","✨","🟩","⛏️","🧱","❤️"];
+    for(var i=0;i<28;i++){
+      var s = document.createElement("span");
+      s.className = "confetti";
+      s.textContent = em[Math.floor(Math.random()*em.length)];
+      s.style.left = Math.random()*100 + "vw";
+      s.style.animationDuration = (1.8 + Math.random()*1.6) + "s";
+      s.style.animationDelay = (Math.random()*0.5) + "s";
+      document.body.appendChild(s);
+      (function(n){ setTimeout(function(){ n.remove(); }, 4200); })(s);
+    }
+  }
+
+  /* =========== CLAVE =========== */
+  var entered = "";
+  var pad = $("pad");
+  ["1","2","3","4","5","6","7","8","9","⌫","0"].forEach(function(k){
+    var b = document.createElement("button");
+    b.textContent = k;
+    if(k==="⌫") b.className = "del";
+    b.addEventListener("click", function(){ k==="⌫" ? back() : press(k); });
+    pad.appendChild(b);
+  });
+  function paintDots(){
+    var d = document.querySelectorAll("#dots .dot");
+    for(var i=0;i<d.length;i++) d[i].classList.toggle("on", i<entered.length);
+  }
+  function back(){ entered = entered.slice(0,-1); paintDots(); $("loginMsg").textContent = ""; }
+  function press(n){
+    if(entered.length >= CLAVE.length) return;
+    entered += n; paintDots();
+    if(entered.length === CLAVE.length){
+      if(entered === CLAVE){ buildMenu(); show("menu"); }
+      else{
+        $("loginMsg").textContent = "Clave incorrecta, inténtalo otra vez";
+        var dots = $("dots"); dots.classList.remove("shake"); void dots.offsetWidth; dots.classList.add("shake");
+        setTimeout(function(){ entered = ""; paintDots(); }, 450);
+      }
+    }
+  }
+
+  /* =========== ESTADO =========== */
+  var puntos = parseInt(store("ort_puntos"),10) || 0;
+  var best = {};
+  try{ best = JSON.parse(store("ort_picos") || "{}"); }catch(e){ best = {}; }
+
+  var nivel = null, cola = [], total = 0, base = 0, resp = 0, primera = 0, ptsRonda = 0,
+      racha = 0, maxRacha = 0, rangoAntes = 0, falladas = [], bloqueado = true, actual = null, tok = 0;
+
+  /* =========== MENÚ =========== */
+  function buildMenu(){
+    $("totalPts").textContent = puntos;
+    paintRank();
+    var box = $("levels"); box.innerHTML = "";
+    NIVELES.concat([MEZCLA]).forEach(function(n){
+      var b = document.createElement("button");
+      b.className = "lvl" + (n.id==="mix" ? " mix" : "");
+      var s = best[n.id];
+      b.innerHTML = '<div class="ic">'+n.icono+'</div><div class="nm">'+n.nombre+'</div><div class="st">'+
+                    (s === undefined ? '<span class="pico sin">Sin picar</span>' : pico(s)) + '</div>';
+      b.addEventListener("click", function(){ startRound(n); });
+      box.appendChild(b);
+    });
+  }
+
+  /* =========== RONDA =========== */
+  function copia(it){ return { p:it.p, o:it.o, a:it.a, e:it.e, n:it.n, retry:it.retry }; }
+
+  function startRound(n){
+    nivel = n;
+    var pool = shuffle(n.items.slice()).slice(0, N_RONDA);
+    cola = pool.map(copia);
+    base = cola.length; total = base;
+    resp = 0; primera = 0; ptsRonda = 0; racha = 0; maxRacha = 0; falladas = [];
+    rangoAntes = rangoIdx();
+    show("round");
+    question();
+  }
+
+  function full(it, v){ return it.p.replace("_", v); }
+  function etiqueta(v){ return v === "" ? (nivel.vacio || (actual.n && actual.n.vacio) || "nada") : v; }
+  function gapTxt(v){ return v === "" ? "—" : v; }
+
+  function renderWord(cls, v){
+    var parts = actual.p.split("_");
+    var inner = (v === null) ? "?" : gapTxt(v);
+    $("wordTxt").innerHTML = parts[0] + '<span class="gap ' + cls + '">' + inner + '</span>' + parts[1];
+  }
+
+  function paintHeader(){
+    $("prog").textContent = "Pregunta " + Math.min(resp+1, total) + " de " + total;
+    $("pts").textContent = puntos;
+    $("racha").textContent = racha;
+    $("barFill").style.width = (resp / total * 100) + "%";
+  }
+
+  function question(){
+    actual = cola[0];
+    bloqueado = false; tok++;
+    $("emoji").textContent = actual.e;
+    renderWord("", null);
+    $("retryTag").textContent = actual.retry ? "🔁 Repaso: esta te salió mal antes" : "";
+    $("fb").textContent = ""; $("fb").className = "";
+    $("rule").classList.add("hidden");
+    $("bNext").classList.add("hidden");
+    var box = $("opts"); box.innerHTML = "";
+    shuffle(actual.o.slice()).forEach(function(v){
+      var b = document.createElement("button");
+      b.className = "opt"; b.textContent = etiqueta(v);
+      b.addEventListener("click", function(){ answer(v, b); });
+      box.appendChild(b);
+    });
+    paintHeader();
+    say(full(actual, actual.a));
+  }
+
+  function answer(v, btn){
+    if(bloqueado) return;
+    bloqueado = true;
+    var ok = (v === actual.a), myTok = tok;
+    var btns = $("opts").children;
+    for(var i=0;i<btns.length;i++) btns[i].disabled = true;
+    resp++;
+    var correcta = full(actual, actual.a);
+
+    if(ok){
+      var g;
+      if(actual.retry){ g = 5; }
+      else{ g = 10 + Math.min(racha,5)*2; racha++; primera++; if(racha > maxRacha) maxRacha = racha; }
+      puntos += g; ptsRonda += g; store("ort_puntos", String(puntos));
+      btn.classList.add("right");
+      renderWord("ok", actual.a);
+      $("fb").className = "good";
+      $("fb").textContent = "¡Bloque colocado! +" + g + (racha >= 3 && !actual.retry ? "  🔥 racha de " + racha : "");
+      pop("+" + g, btn);
+      say(correcta);
+    }else{
+      if(!actual.retry){
+        racha = 0;
+        var cl = copia(actual); cl.retry = true;
+        cola.splice(Math.min(4, cola.length), 0, cl);
+        total++;
+      }
+      var ya = falladas.some(function(f){ return f.p === actual.p; });
+      if(!ya) falladas.push(actual);
+      btn.classList.add("wrong");
+      for(var j=0;j<btns.length;j++){
+        var vv = actual.o.filter(function(o){ return etiqueta(o) === btns[j].textContent; })[0];
+        if(vv === actual.a) btns[j].classList.add("right");
+      }
+      renderWord("bad", v);
+      setTimeout(function(){ if(tok===myTok) renderWord("ok", actual.a); }, 900);
+      $("fb").className = "bad";
+      $("fb").textContent = "Casi… se escribe «" + correcta + "»";
+      var regla = actual.n && actual.n.regla ? actual.n.regla : "";
+      if(regla){
+        $("rule").innerHTML = "📘 <b>Regla:</b> " + regla;
+        $("rule").classList.remove("hidden");
+      }
+      say(correcta);
+    }
+    paintHeader();
+    $("bNext").classList.remove("hidden");
+    $("bNext").textContent = (cola.length > 1) ? "Siguiente ➡️" : "Terminar 🏁";
+  }
+
+  function next(){
+    if(!actual || !bloqueado) return;
+    cola.shift();
+    if(!cola.length){ finish(); } else { question(); }
+  }
+
+  /* =========== RESUMEN =========== */
+  function finish(){
+    var acc = primera / base;
+    // 0 madera · 1 piedra · 2 hierro · 3 oro · 4 diamante · 5 netherita (ronda perfecta)
+    var est = acc >= 1 ? 5 : acc >= 0.9 ? 4 : acc >= 0.8 ? 3 : acc >= 0.6 ? 2 : acc >= 0.4 ? 1 : 0;
+    if(best[nivel.id] === undefined || est > best[nivel.id]) best[nivel.id] = est;
+    store("ort_picos", JSON.stringify(best));
+    var titulos = ["¡Sigue picando!","¡Buen intento, minero!","¡Ya tienes un buen pico!","¡Muy bien, minero!","¡Genial, maestro constructor!","¡Ronda perfecta! ¡Eres una leyenda!"];
+    $("sumTitle").textContent = titulos[est] + " " + nivel.icono;
+    $("sumStars").innerHTML = pico(est, true);
+    $("sumInfo").innerHTML = "Aciertos a la primera: " + primera + " de " + base +
+                             "<br>Puntos de esta ronda: 💎 " + ptsRonda +
+                             "<br>Puntos totales: 💎 " + puntos;
+    var rv = $("sumReview");
+    if(falladas.length){
+      rv.innerHTML = "<h3>📝 Para repasar</h3><div class='chips'>" +
+        falladas.map(function(f){ return "<span>" + f.e + " " + full(f, f.a) + "</span>"; }).join("") + "</div>";
+    }else{
+      rv.innerHTML = "<h3>¡Ni un solo fallo! 🎉</h3>";
+    }
+    var logros = [];
+    if(est === 5) logros.push("🏅 Ronda perfecta, ¡ni un fallo!");
+    if(maxRacha >= 5) logros.push("🔥 Racha de " + maxRacha + " seguidas");
+    var rangoDespues = rangoIdx();
+    if(rangoDespues > rangoAntes) logros.push("🎖️ ¡Subes a " + RANGOS[rangoDespues].i + " " + RANGOS[rangoDespues].n + "!");
+    if(logros.length){
+      rv.innerHTML = "<h3>🎖️ ¡Logros desbloqueados!</h3><div class='chips'>" +
+        logros.map(function(l){ return "<span>" + l + "</span>"; }).join("") + "</div>" + rv.innerHTML;
+    }
+    show("summary");
+    if(est >= 3 || rangoDespues > rangoAntes) confetti();
+  }
+
+  /* =========== EVENTOS =========== */
+  $("bSpeak").addEventListener("click", function(){ if(actual) say(full(actual, actual.a)); });
+  $("bNext").addEventListener("click", next);
+  $("bHome").addEventListener("click", function(){ buildMenu(); show("menu"); });
+  $("bAgain").addEventListener("click", function(){ startRound(nivel); });
+  $("bMenu").addEventListener("click", function(){ buildMenu(); show("menu"); });
+
+  document.addEventListener("keydown", function(e){
+    if(!$("login").classList.contains("hidden")){
+      if(/^[0-9]$/.test(e.key)) press(e.key);
+      else if(e.key === "Backspace") back();
+      return;
+    }
+    if(!$("round").classList.contains("hidden")){
+      if(!bloqueado && /^[1-3]$/.test(e.key)){
+        var b = $("opts").children[parseInt(e.key,10)-1];
+        if(b) b.click();
+      }else if(bloqueado && (e.key === "Enter" || e.key === " ")){
+        e.preventDefault(); next();
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>

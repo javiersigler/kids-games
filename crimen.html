@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crimen en el tablero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#12131a; --panel:#1b1d27; --panel2:#242736; --line:#343849;
+    --ink:#ece6d6; --mute:#9d9ba3; --brass:#d1a94b; --red:#e0584d; --green:#5dbb73;
+    --paper:#f1e7d0; --wall:#2a2118; --gridl:rgba(60,45,30,.30);
+    --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+    --type:"Special Elite","Courier New",monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:radial-gradient(1200px 600px at 20% -10%,#23263a 0,transparent 60%),var(--bg);
+    color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;
+  }
+  button{font:inherit;color:inherit;cursor:pointer;border:0}
+  .wrap{max-width:1120px;margin:0 auto;padding:14px 16px 40px}
+
+  /* ---------- cabecera ---------- */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:6px 0 14px;border-bottom:1px solid var(--line)}
+  .brand{font-family:var(--serif);font-weight:800;font-size:clamp(22px,4.5vw,32px);letter-spacing:.02em;margin:0}
+  .brand small{display:block;font:400 12px var(--type);letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-top:2px}
+  .topbtns{display:flex;gap:8px}
+  .btn{background:var(--panel2);border:1px solid var(--line);padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px}
+  .btn:hover{border-color:var(--brass)}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--brass);color:#1b1608;border-color:var(--brass)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+
+  /* ---------- menú ---------- */
+  .menu h2{font-family:var(--serif);font-size:clamp(24px,5vw,34px);margin:26px 0 6px}
+  .menu p.lead{color:var(--mute);margin:0 0 20px;max-width:640px}
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .lv{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+  .lv h3{margin:0;font-family:var(--serif);font-size:24px}
+  .lv .tag{font:400 12px var(--type);letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+  .lv p{margin:0;color:var(--mute);font-size:14px;flex:1}
+  .lv .stat{font-size:13px;color:var(--mute)}
+  .lv .stat b{color:var(--ink)}
+  .menu .extra{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .menu input{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:9px 12px;border-radius:10px;font:inherit;width:150px;text-transform:uppercase}
+  .resume{margin-top:18px;background:linear-gradient(90deg,#2c2616,#1b1d27);border:1px solid var(--brass);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+  /* ---------- cabecera del caso ---------- */
+  .caseHead{padding:16px 0 4px}
+  .caseHead .meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:400 12px var(--type);letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+  .badge{border:1px solid var(--brass);padding:2px 8px;border-radius:99px}
+  .caseHead h2{font-family:var(--serif);font-size:clamp(24px,5vw,34px);margin:6px 0}
+  .caseHead p{margin:0;color:#cfc9b8;max-width:760px}
+  .timer{margin-left:auto;font:400 18px var(--type);color:var(--ink);letter-spacing:.06em}
+
+  /* ---------- distribución ---------- */
+  .game{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:28px;align-items:start;margin-top:16px}
+  @media (max-width:940px){.game{grid-template-columns:minmax(0,1fr)}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .panel h3{margin:0 0 8px;font-family:var(--serif);font-size:20px}
+
+  /* ---------- tablero ---------- */
+  .boardwrap{--bw:min(94vw,560px);--cs:calc((var(--bw) - 22px - 8px)/6);width:var(--bw);max-width:100%;
+    display:grid;grid-template-columns:22px 1fr;grid-template-rows:22px 1fr}
+  .collabels{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(6,1fr)}
+  .rowlabels{grid-column:1;grid-row:2;display:grid;grid-template-rows:repeat(6,1fr)}
+  .collabels span,.rowlabels span{display:grid;place-items:center;font:400 13px var(--type);color:var(--mute)}
+  .board{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(6,1fr);aspect-ratio:1;
+    border:4px solid var(--wall);border-radius:6px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.5);background:var(--paper)}
+  .cell{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .cell:hover{filter:brightness(1.06)}
+  .cell .rl{position:absolute;top:2px;left:3px;max-width:94%;font:700 clamp(6.5px,calc(var(--cs)*.125),10px)/1.05 system-ui,sans-serif;
+    text-transform:uppercase;letter-spacing:.04em;color:rgba(45,32,20,.7);pointer-events:none}
+  .cell .it{font-size:calc(var(--cs)*.44);line-height:1;pointer-events:none;margin-top:calc(var(--cs)*.06)}
+  .cell .it.weapon{filter:drop-shadow(0 0 3px rgba(200,30,30,.95)) drop-shadow(0 0 1px rgba(200,30,30,1))}
+  .cell.has-token .it{position:absolute;right:calc(var(--cs)*.05);bottom:calc(var(--cs)*.02);font-size:calc(var(--cs)*.22);margin:0;opacity:.9}
+  .cell .tk{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .token{width:calc(var(--cs)*.62);height:calc(var(--cs)*.62);border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;
+    font:800 calc(var(--cs)*.32)/1 var(--serif);box-shadow:0 2px 0 rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,255,255,.4)}
+  .token.victim{background:#17171b;color:#e9e1cc;font-size:calc(var(--cs)*.36);box-shadow:0 2px 0 rgba(0,0,0,.5),inset 0 0 0 2px #7a1f1f}
+  .token.bad{outline:3px solid var(--red);outline-offset:2px;animation:pulse .9s infinite alternate}
+  @keyframes pulse{to{outline-offset:4px}}
+  .cell .mk{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--cs)*.5);font-weight:700;color:rgba(140,30,30,.55);pointer-events:none}
+  .cell.dead{cursor:not-allowed}
+  .cell.dead::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(45deg,rgba(0,0,0,.13) 0 4px,transparent 4px 9px)}
+  .cell.flash{animation:flash .9s}
+  @keyframes flash{0%,60%{box-shadow:inset 0 0 0 4px var(--brass)}100%{box-shadow:inset 0 0 0 0 transparent}}
+  .cell.shake{animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  .legend{margin-top:10px;font-size:12.5px;color:var(--mute);display:flex;gap:6px 16px;flex-wrap:wrap;max-width:var(--bw, 560px)}
+  .legend i{font-style:normal}
+
+  /* ---------- herramientas ---------- */
+  .palette{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;width:min(94vw,560px);max-width:100%}
+  .tool{display:flex;align-items:center;gap:9px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:7px 10px;text-align:left;min-height:48px}
+  .tool.active{border-color:var(--brass);background:#2a2619}
+  .tool .mini{flex:none;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font:800 15px var(--serif)}
+  .tool .mini.plain{background:var(--panel2);color:var(--ink);font:700 16px system-ui}
+  .tool b{display:block;font-size:14px;line-height:1.1}
+  .tool small{display:block;font-size:11.5px;color:var(--mute);line-height:1.15}
+  .tool.conf small{color:var(--red)}
+  .actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+
+  /* ---------- pistas ---------- */
+  .note{font-size:13px;color:var(--mute);margin:0 0 10px}
+  .note b{color:var(--ink)}
+  ol.clues{list-style:none;margin:0;padding:0;display:grid;gap:7px;counter-reset:cl}
+  ol.clues li{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer;
+    font-family:var(--type);font-size:15.5px;line-height:1.35}
+  ol.clues li::before{counter-increment:cl;content:counter(cl);flex:none;width:22px;height:22px;border-radius:50%;background:#0f1016;color:var(--brass);
+    display:grid;place-items:center;font:700 12px system-ui;margin-top:1px}
+  ol.clues li[data-s="true"]{border-color:rgba(93,187,115,.55)}
+  ol.clues li[data-s="true"]::before{content:"✓";background:var(--green);color:#0c1a10}
+  ol.clues li[data-s="false"]{border-color:var(--red);background:#321b1d}
+  ol.clues li[data-s="false"]::before{content:"✕";background:var(--red);color:#fff}
+  ol.clues li.struck .tx{text-decoration:line-through;opacity:.5}
+  .chip{display:inline-block;color:#fff;background:var(--c);padding:0 7px;border-radius:99px;font:700 .86em system-ui,sans-serif;white-space:nowrap}
+  ol.clues u{text-decoration:none;font-weight:700;border-bottom:2px solid var(--brass)}
+  ol.clues em{font-style:normal;color:var(--red);font-weight:700}
+  .ic{font-size:1.05em}
+
+  /* ---------- acusación ---------- */
+  .accuse{margin-top:16px;border-color:var(--brass);background:linear-gradient(180deg,#26210f,#1b1d27)}
+  .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 12px}
+  .pick button{display:flex;gap:9px;align-items:center;text-align:left;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:48px}
+  .pick button.sel{border-color:var(--brass);background:#2e2a1b}
+  .pick .mini{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);display:grid;place-items:center;font:800 14px var(--serif);color:#fff}
+  .pick .wi{font-size:24px;flex:none}
+  .pick small{display:block;color:var(--mute);font-size:11.5px}
+  .pick b{font-size:14px}
+  #accMsg{margin:10px 0 0;font-weight:600;min-height:1.4em}
+  #accMsg.bad{color:var(--red)}
+
+  /* ---------- ventanas ---------- */
+  .modal{position:fixed;inset:0;background:rgba(5,6,10,.78);display:grid;place-items:center;padding:16px;z-index:50;overflow:auto}
+  .modal .card{background:var(--panel);border:1px solid var(--brass);border-radius:18px;padding:22px;max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal h2{font-family:var(--serif);margin:0 0 10px;font-size:28px}
+  .modal ol,.modal ul{padding-left:20px;margin:8px 0}
+  .modal li{margin:6px 0}
+  .stars{font-size:34px;letter-spacing:6px;margin:6px 0}
+  .story{font-family:var(--type);font-size:16px;line-height:1.5;background:var(--panel2);border-radius:12px;padding:12px 14px;margin:10px 0}
+  .btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0d0e13;border:1px solid var(--brass);padding:10px 16px;border-radius:99px;z-index:60;font-weight:600;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <h1 class="brand">Crimen en el tablero<small>Casos de deducción · cada partida es nueva</small></h1>
+    <div class="topbtns">
+      <button class="btn" id="bRules">📜 Reglas</button>
+      <button class="btn" id="bMenu">🗂️ Casos</button>
+    </div>
+  </header>
+
+  <!-- ========== MENÚ ========== -->
+  <section class="menu" id="menu">
+    <h2>Elige tu caso</h2>
+    <p class="lead">Cada caso se genera al momento: una casa llena de sospechosos, un cadáver y unas cuantas pistas. Coloca a cada uno en su sitio y descubre quién estuvo a solas con la víctima.</p>
+    <div class="levels" id="levels"></div>
+    <div class="resume" id="resume" hidden></div>
+    <div class="extra">
+      <span style="color:var(--mute);font-size:14px">¿Un caso concreto?</span>
+      <input id="codeIn" placeholder="Ej. M-482913" maxlength="14" autocomplete="off">
+      <button class="btn" id="bCode">Abrir caso</button>
+    </div>
+  </section>
+
+  <!-- ========== JUEGO ========== -->
+  <section id="gameView" hidden>
+    <div class="caseHead">
+      <div class="meta"><span class="badge" id="caseDiff"></span><span id="caseCode"></span><span class="timer" id="timer">00:00</span></div>
+      <h2 id="caseTitle"></h2>
+      <p id="caseIntro"></p>
+    </div>
+
+    <div class="game">
+      <div class="left">
+        <div class="boardwrap">
+          <div class="collabels"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span></div>
+          <div class="rowlabels"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+          <div class="board" id="board"></div>
+        </div>
+        <div class="legend">
+          <span><i>✝</i> víctima</span>
+          <span><i>▨</i> fila/columna de la víctima: nadie más</span>
+          <span><i style="filter:drop-shadow(0 0 3px #c81e1e)">🔪</i> brillo rojo = arma de la habitación</span>
+        </div>
+        <div class="palette" id="palette"></div>
+        <div class="actions">
+          <button class="btn" id="bHint">💡 Pista</button>
+          <button class="btn" id="bReset">↺ Reiniciar</button>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="panel">
+          <h3>Declaraciones y pruebas</h3>
+          <p class="note">Regla fija: junto a la víctima solo había <b>un</b> sospechoso, y ese es el asesino. Toca una pista para tacharla. ✓ se cumple en tu tablero · ✕ la contradices.</p>
+          <ol class="clues" id="clues"></ol>
+        </div>
+
+        <div class="panel accuse" id="accuse" hidden>
+          <h3>🔎 Último paso: la acusación</h3>
+          <p class="note" style="margin-bottom:0">El plano está resuelto. ¿Quién lo hizo y con qué?</p>
+          <div class="pick" id="pickKiller"></div>
+          <div class="pick" id="pickWeapon"></div>
+          <button class="btn primary" id="bAccuse" disabled>Acusar</button>
+          <p id="accMsg"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="modal" hidden><div class="card" id="modalCard"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ==========================================================
+   DATOS: ambientaciones, personajes, habitaciones y objetos
+   ========================================================== */
+var N=6, COLS='ABCDEF';
+var SUSP_COLORS=['#c8453a','#3a78c2','#2f9460','#d9922b','#8a4fb3'];
+var ROOM_COLORS=['#f3dcc7','#d9e8d2','#d5e0ef','#f0e3ad','#e9d6e8','#cfe9e4'];
+
+var THEMES=[
+{key:'mansion',name:'La mansión Valdés',
+ intro:function(v){return 'Nochebuena en la mansión. A medianoche, '+v.name+' aparece sin vida y con la puerta cerrada por dentro. Cinco personas dormían bajo ese techo y todas juran no saber nada. Sitúa a cada una donde estaba y descubre quién compartió habitación con la víctima.';},
+ victims:[{name:'Don Aurelio Valdés',role:'el anfitrión'},{name:'Doña Eugenia Valdés',role:'la anfitriona'},{name:'Don Fermín Ortega',role:'el patriarca'}],
+ cast:[['Marta','la sobrina'],['Gonzalo','el médico'],['Irene','la gobernanta'],['Rodrigo','el socio'],['Beatriz','la vecina'],['Julián','el chófer'],['Lucía','la secretaria'],['Álvaro','el hijo pródigo'],['Teresa','la cocinera']],
+ rooms:[
+  {name:'Cocina',art:'la',decor:[['🍳','los fogones'],['🚰','el fregadero'],['🥖','la panera']],weapon:['🔪','el cuchillo']},
+  {name:'Salón',art:'el',decor:[['🛋️','el sofá'],['🔥','la chimenea'],['🎹','el piano']],weapon:['🕯️','el candelabro']},
+  {name:'Biblioteca',art:'la',decor:[['📚','la estantería'],['🪑','la butaca'],['🌍','el globo terráqueo']],weapon:['🗡️','el abrecartas']},
+  {name:'Dormitorio',art:'el',decor:[['🛏️','la cama'],['🖼️','el cuadro'],['🕰️','el reloj']],weapon:['🧣','la bufanda']},
+  {name:'Baño',art:'el',decor:[['🛁','la bañera'],['🚿','la ducha'],['🧼','el jabón']],weapon:['🧪','el veneno']},
+  {name:'Jardín',art:'el',decor:[['🌳','el roble'],['⛲','la fuente'],['🌹','el rosal']],weapon:['🪓','el hacha']}
+ ]},
+{key:'hotel',name:'Hotel Aurora',
+ intro:function(v){return 'Última noche del congreso en el Hotel Aurora. Al amanecer, '+v.name+' aparece muerto en circunstancias muy extrañas. Cinco personas tenían acceso a la zona y ninguna tiene coartada sólida. Reconstruye dónde estaba cada una y encuentra al único que estuvo a solas con la víctima.';},
+ victims:[{name:'el señor Lombardi',role:'huésped de la suite'},{name:'la señora Whitmore',role:'huésped ilustre'},{name:'el conde de Alba',role:'huésped habitual'}],
+ cast:[['Elena','la recepcionista'],['Víctor','el botones'],['Carmen','la viuda adinerada'],['Tomás','el barman'],['Nuria','la periodista'],['Óscar','el director'],['Sofía','la camarera de pisos'],['Pablo','el huésped de la 214']],
+ rooms:[
+  {name:'Recepción',art:'la',decor:[['🛎️','el timbre'],['🗝️','las llaves'],['🧳','las maletas']],weapon:['🔔','la campana']},
+  {name:'Bar',art:'el',decor:[['🍸','los cócteles'],['🥃','el whisky'],['🎷','el saxofón']],weapon:['🍾','la botella']},
+  {name:'Cocina',art:'la',decor:[['🍳','los fogones'],['🧊','la nevera'],['🥖','la panera']],weapon:['🔪','el cuchillo']},
+  {name:'Suite',art:'la',decor:[['🛏️','la cama'],['🖼️','el cuadro'],['🛋️','el sofá']],weapon:['👔','la corbata']},
+  {name:'Spa',art:'el',decor:[['🛁','el jacuzzi'],['🕯️','las velas'],['🧖','la sauna']],weapon:['🧪','el veneno']},
+  {name:'Terraza',art:'la',decor:[['⛱️','la sombrilla'],['🌴','la palmera'],['🏊','la piscina']],weapon:['🏺','la maceta']}
+ ]},
+{key:'teatro',name:'Telón rojo',
+ intro:function(v){return 'Noche de estreno en el Teatro Olimpia. Cuando cae el telón, '+v.name+' aparece muerto entre bambalinas. Cinco personas seguían dentro del edificio y todas tenían motivos. Sitúa a cada una en el plano y descubre quién estaba a solas con la víctima.';},
+ victims:[{name:'la diva Valeria Montes',role:'primera figura'},{name:'el empresario Beltrán',role:'dueño del teatro'},{name:'el maestro Orellana',role:'director de orquesta'}],
+ cast:[['Alberto','el director'],['Lola','la primera actriz'],['Sergio','el tramoyista'],['Paula','la maquilladora'],['Hugo','el crítico'],['Marina','la apuntadora'],['Nacho','el regidor'],['Clara','la soprano']],
+ rooms:[
+  {name:'Escenario',art:'el',decor:[['🎭','las máscaras'],['🎤','el micrófono'],['🎹','el piano']],weapon:['🔦','el foco']},
+  {name:'Camerino',art:'el',decor:[['💄','el maquillaje'],['👗','el vestuario'],['💡','las bombillas']],weapon:['✂️','las tijeras']},
+  {name:'Patio de butacas',art:'el',decor:[['💺','las butacas'],['🍿','las palomitas'],['🎫','los programas']],weapon:['🧯','el extintor']},
+  {name:'Taquilla',art:'la',decor:[['🎟️','las entradas'],['🕰️','el reloj'],['💰','la caja']],weapon:['🗡️','el abrecartas']},
+  {name:'Tramoya',art:'la',decor:[['🎬','la claqueta'],['🪜','la escalera'],['🧵','los hilos']],weapon:['🪢','la cuerda']},
+  {name:'Foso',art:'el',decor:[['🎻','el violín'],['🥁','el timbal'],['🎼','las partituras']],weapon:['🔨','el martillo']}
+ ]}
+];
+
+var DIFFS={
+ F:{name:'Fácil',  desc:'Pistas directas: habitaciones, objetos y posiciones. Ideal para entrar en materia.',
+    types:['room','notroom','item','adj','half','row','col','same','diff'],top:4,extra:10,min:9,max:14},
+ M:{name:'Medio',  desc:'Menos pistas y más relativas: contigüidades, izquierda/derecha y recuentos.',
+    types:['room','notroom','item','adj','half','same','diff','nextto','left','above','alone','count'],top:99,extra:0,min:7,max:11},
+ D:{name:'Difícil',desc:'Casi todo son relaciones entre personas, sin posiciones directas. A razonar.',
+    types:['notroom','half','same','diff','nextto','left','above','alone','count','adj'],top:99,extra:0,min:8,max:12}
+};
+
+/* ==========================================================
+   GENERADOR
+   ========================================================== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function shuffled(arr,rnd){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function rowOf(k){return (k/6)|0;}
+function colOf(k){return k%6;}
+function dist(a,b){return Math.abs(rowOf(a)-rowOf(b))+Math.abs(colOf(a)-colOf(b));}
+function range(n){var a=[];for(var i=0;i<n;i++)a.push(i);return a;}
+function noAccent(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+
+var PERMS=(function(){var out=[];(function rec(a,rest){if(!rest.length){out.push(a);return;}for(var i=0;i<rest.length;i++){rec(a.concat(rest[i]),rest.slice(0,i).concat(rest.slice(i+1)));}})([],[0,1,2,3,4]);return out;})();
+
+/* Pistas que se evalúan sobre una sola casilla / sobre un par de casillas.
+   Una única fuente de verdad para el generador, el solucionador y el juego. */
+function unaryPred(c,P){
+  switch(c.t){
+    case 'room':    return function(k){return P.layout[k]===c.rm;};
+    case 'notroom': return function(k){return P.layout[k]!==c.rm;};
+    case 'item':    {var a=P.items[c.it].k;return function(k){return k===a;};}
+    case 'adj':     {var b=P.items[c.it].k;return function(k){return dist(k,b)===1;};}
+    case 'half':    return c.d==='N'?function(k){return rowOf(k)<=2;}:c.d==='S'?function(k){return rowOf(k)>=3;}:c.d==='W'?function(k){return colOf(k)<=2;}:function(k){return colOf(k)>=3;};
+    case 'row':     return function(k){return rowOf(k)===c.row;};
+    case 'col':     return function(k){return colOf(k)===c.col;};
+  }
+  return null;
+}
+function binaryRel(c,P){
+  switch(c.t){
+    case 'same':   return function(x,y){return P.layout[x]===P.layout[y];};
+    case 'diff':   return function(x,y){return P.layout[x]!==P.layout[y];};
+    case 'nextto': return function(x,y){return dist(x,y)===1;};
+    case 'left':   return function(x,y){return colOf(x)<colOf(y);};
+    case 'above':  return function(x,y){return rowOf(x)<rowOf(y);};
+  }
+  return null;
+}
+
+/* Evalúa una pista con las posiciones actuales (pos[i]=casilla o null).
+   true / false / null (todavía no se puede saber). */
+function evalClue(c,pos,P){
+  var L=P.layout,u=unaryPred(c,P);
+  if(u){return pos[c.p]==null?null:u(pos[c.p]);}
+  var b=binaryRel(c,P);
+  if(b){return (pos[c.p]==null||pos[c.q]==null)?null:b(pos[c.p],pos[c.q]);}
+  if(c.t==='alone'){
+    if(pos[c.p]==null)return null;
+    var r0=L[pos[c.p]];if(r0===P.vroom)return false;
+    var unk=false;
+    for(var q=0;q<5;q++){if(q===c.p)continue;if(pos[q]==null){unk=true;continue;}if(L[pos[q]]===r0)return false;}
+    return unk?null:true;
+  }
+  if(c.t==='count'){
+    var cnt=0,un=0;
+    for(var i=0;i<5;i++){if(pos[i]==null)un++;else if(L[pos[i]]===c.rm)cnt++;}
+    if(cnt>c.n||cnt+un<c.n)return false;
+    return un===0?cnt===c.n:null;
+  }
+  return null;
+}
+
+function growRooms(rnd){
+  var D4=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(;;){
+    var g=[],i;for(i=0;i<36;i++)g.push(-1);
+    var seeds=shuffled(range(36),rnd).slice(0,6),size=[1,1,1,1,1,1];
+    seeds.forEach(function(k,ix){g[k]=ix;});
+    var ok=true;
+    for(var filled=6;filled<36;filled++){
+      var cand=[],tot=0;
+      for(var k=0;k<36;k++){
+        if(g[k]>=0)continue;
+        var seen={};
+        for(var d=0;d<4;d++){
+          var rr=rowOf(k)+D4[d][0],cc=colOf(k)+D4[d][1];
+          if(rr<0||rr>5||cc<0||cc>5)continue;
+          var ro=g[rr*6+cc];
+          if(ro>=0&&!seen[ro]&&size[ro]<9){seen[ro]=1;var w=1/size[ro];cand.push([k,ro,w]);tot+=w;}
+        }
+      }
+      if(!cand.length){ok=false;break;}
+      var x=rnd()*tot,pick=cand[cand.length-1];
+      for(i=0;i<cand.length;i++){x-=cand[i][2];if(x<=0){pick=cand[i];break;}}
+      g[pick[0]]=pick[1];size[pick[1]]++;
+    }
+    if(ok&&Math.min.apply(null,size)>=3)return g;
+  }
+}
+
+function buildPuzzle(rnd,theme){
+  var layout=growRooms(rnd),i,k;
+  var defs=shuffled(theme.rooms,rnd);
+  var rooms=defs.map(function(d,ix){return{name:d.name,art:d.art,color:ROOM_COLORS[ix]};});
+  var items=[];
+  for(i=0;i<6;i++){
+    var cells=shuffled(range(36).filter(function(k){return layout[k]===i;}),rnd);
+    var dec=shuffled(defs[i].decor,rnd);
+    items.push({i:dec[0][0],n:dec[0][1],k:cells[0],room:i,weapon:false});
+    items.push({i:dec[1][0],n:dec[1][1],k:cells[1],room:i,weapon:false});
+    items.push({i:defs[i].weapon[0],n:defs[i].weapon[1],k:cells[2],room:i,weapon:true});
+  }
+  var vk=Math.floor(rnd()*36),vr=rowOf(vk),vc=colOf(vk);
+  var rowsA=range(6).filter(function(x){return x!==vr;}),colsA=range(6).filter(function(x){return x!==vc;});
+  var pr=shuffled(rowsA,rnd),pc=shuffled(colsA,rnd);
+  var solution=range(5).map(function(i){return pr[i]*6+pc[i];});
+  var vroom=layout[vk];
+  var inV=[];solution.forEach(function(k,ix){if(layout[k]===vroom)inV.push(ix);});
+  if(inV.length!==1)return null;
+  // reparto
+  var used={},cast=[];
+  shuffled(theme.cast,rnd).forEach(function(c){var ini=noAccent(c[0])[0].toUpperCase();if(cast.length<5&&!used[ini]){used[ini]=1;cast.push({name:c[0],role:c[1],ini:ini,color:SUSP_COLORS[cast.length]});}});
+  if(cast.length<5)return null;
+  var victim=theme.victims[Math.floor(rnd()*theme.victims.length)];
+  var weaponIx=-1;items.forEach(function(it,ix){if(it.weapon&&it.room===vroom)weaponIx=ix;});
+  return{layout:layout,rooms:rooms,items:items,victimK:vk,vroom:vroom,solution:solution,killer:inV[0],
+        suspects:cast,victim:victim,weaponIx:weaponIx,rowsA:rowsA,colsA:colsA,
+        themeName:theme.name,intro:theme.intro(victim)};
+}
+
+/* Espacio de todas las colocaciones posibles (5! x 5! = 14400) */
+function buildSpace(P){
+  var M=14400,AK=new Int8Array(M*5),RM=new Int8Array(M*5),m=0,i;
+  for(var a=0;a<120;a++){for(var b=0;b<120;b++){
+    for(i=0;i<5;i++){var k=P.rowsA[PERMS[a][i]]*6+P.colsA[PERMS[b][i]];AK[m*5+i]=k;RM[m*5+i]=P.layout[k];}
+    m++;
+  }}
+  var base=[];
+  for(m=0;m<M;m++){var n=0;for(i=0;i<5;i++)if(RM[m*5+i]===P.vroom)n++;if(n===1)base.push(m);}
+  var solIx=-1;
+  for(var j=0;j<base.length&&solIx<0;j++){var mm=base[j],ok=true;for(i=0;i<5;i++)if(AK[mm*5+i]!==P.solution[i]){ok=false;break;}if(ok)solIx=mm;}
+  return{M:M,AK:AK,RM:RM,base:Int32Array.from(base),solIx:solIx};
+}
+
+function maskFor(c,P,S){
+  var M=S.M,AK=S.AK,RM=S.RM,out=new Uint8Array(M),m,i,u=unaryPred(c,P);
+  if(u){for(m=0;m<M;m++)out[m]=u(AK[m*5+c.p])?1:0;return out;}
+  var b=binaryRel(c,P);
+  if(b){for(m=0;m<M;m++)out[m]=b(AK[m*5+c.p],AK[m*5+c.q])?1:0;return out;}
+  if(c.t==='alone'){
+    for(m=0;m<M;m++){var r0=RM[m*5+c.p],ok=r0!==P.vroom;for(i=0;i<5&&ok;i++)if(i!==c.p&&RM[m*5+i]===r0)ok=false;out[m]=ok?1:0;}
+    return out;
+  }
+  if(c.t==='count'){
+    for(m=0;m<M;m++){var n=0;for(i=0;i<5;i++)if(RM[m*5+i]===c.rm)n++;out[m]=n===c.n?1:0;}
+    return out;
+  }
+  return out;
+}
+
+/* Todas las pistas verdaderas para la solución */
+function makePool(P){
+  var pos=P.solution,L=P.layout,pool=[],p,q,rm,it;
+  var cnt={};for(rm=0;rm<6;rm++)cnt[rm]=0;
+  pos.forEach(function(k){cnt[L[k]]++;});
+  for(p=0;p<5;p++){
+    var k=pos[p],rp=L[k],r=rowOf(k),c=colOf(k);
+    if(rp!==P.vroom)pool.push({t:'room',p:p,rm:rp});
+    for(rm=0;rm<6;rm++)if(rm!==rp)pool.push({t:'notroom',p:p,rm:rm});
+    for(it=0;it<P.items.length;it++){
+      var ik=P.items[it].k;
+      if(ik===k){if(!(P.items[it].room===P.vroom&&p===P.killer))pool.push({t:'item',p:p,it:it});}
+      else if(dist(k,ik)===1)pool.push({t:'adj',p:p,it:it});
+    }
+    pool.push({t:'half',p:p,d:r<=2?'N':'S'});
+    pool.push({t:'half',p:p,d:c<=2?'W':'E'});
+    pool.push({t:'row',p:p,row:r});
+    pool.push({t:'col',p:p,col:c});
+    var alone=rp!==P.vroom&&cnt[rp]===1&&rp!==P.vroom;
+    if(alone)pool.push({t:'alone',p:p});
+    for(q=p+1;q<5;q++){
+      var kq=pos[q];
+      pool.push({t:L[kq]===rp?'same':'diff',p:p,q:q});
+      if(dist(k,kq)===1)pool.push({t:'nextto',p:p,q:q});
+      if(colOf(k)<colOf(kq))pool.push({t:'left',p:p,q:q});else if(colOf(kq)<colOf(k))pool.push({t:'left',p:q,q:p});
+      if(rowOf(k)<rowOf(kq))pool.push({t:'above',p:p,q:q});else if(rowOf(kq)<rowOf(k))pool.push({t:'above',p:q,q:p});
+    }
+  }
+  for(rm=0;rm<6;rm++)if(rm!==P.vroom)pool.push({t:'count',rm:rm,n:cnt[rm]});
+  return pool;
+}
+
+/* Solucionador "humano": propagación de restricciones sin adivinar.
+   Devuelve true si resuelve el caso solo con deducciones. */
+function solvableByLogic(P,clues){
+  var vk=P.victimK,vr=rowOf(vk),vc=colOf(vk),L=P.layout,i,k;
+  var dom=[];
+  for(i=0;i<5;i++){var a=new Uint8Array(36);for(k=0;k<36;k++)a[k]=(rowOf(k)!==vr&&colOf(k)!==vc)?1:0;dom.push(a);}
+  var list=clues.concat([{t:'count',rm:P.vroom,n:1}]);
+  function size(a){var s=0;for(var x=0;x<36;x++)s+=a[x];return s;}
+  function applyClue(c){
+    var ch=false,p,q,x,y,u=unaryPred(c,P);
+    if(u){for(x=0;x<36;x++)if(dom[c.p][x]&&!u(x)){dom[c.p][x]=0;ch=true;}return ch;}
+    var b=binaryRel(c,P);
+    if(b){
+      for(x=0;x<36;x++){
+        if(!dom[c.p][x])continue;var ok=false;
+        for(y=0;y<36&&!ok;y++)if(dom[c.q][y]&&rowOf(y)!==rowOf(x)&&colOf(y)!==colOf(x)&&b(x,y))ok=true;
+        if(!ok){dom[c.p][x]=0;ch=true;}
+      }
+      for(y=0;y<36;y++){
+        if(!dom[c.q][y])continue;var ok2=false;
+        for(x=0;x<36&&!ok2;x++)if(dom[c.p][x]&&rowOf(y)!==rowOf(x)&&colOf(y)!==colOf(x)&&b(x,y))ok2=true;
+        if(!ok2){dom[c.q][y]=0;ch=true;}
+      }
+      return ch;
+    }
+    if(c.t==='alone'){
+      for(x=0;x<36;x++){
+        if(!dom[c.p][x])continue;
+        var bad=L[x]===P.vroom;
+        for(q=0;q<5&&!bad;q++){
+          if(q===c.p)continue;var all=true,any=false;
+          for(y=0;y<36;y++)if(dom[q][y]){any=true;if(L[y]!==L[x]){all=false;break;}}
+          if(any&&all)bad=true;
+        }
+        if(bad){dom[c.p][x]=0;ch=true;}
+      }
+      return ch;
+    }
+    if(c.t==='count'){
+      var forced=[],possible=[],minc=0,maxc=0;
+      for(p=0;p<5;p++){
+        var inn=0,out=0;for(x=0;x<36;x++)if(dom[p][x]){if(L[x]===c.rm)inn++;else out++;}
+        forced[p]=inn>0&&out===0;possible[p]=inn>0;if(forced[p])minc++;if(possible[p])maxc++;
+      }
+      if(minc===c.n){for(p=0;p<5;p++)if(!forced[p])for(x=0;x<36;x++)if(dom[p][x]&&L[x]===c.rm){dom[p][x]=0;ch=true;}}
+      if(maxc===c.n){for(p=0;p<5;p++)if(possible[p])for(x=0;x<36;x++)if(dom[p][x]&&L[x]!==c.rm){dom[p][x]=0;ch=true;}}
+      return ch;
+    }
+    return false;
+  }
+  function allDiff(){
+    var ch=false,p,q,x,r,cc;
+    for(p=0;p<5;p++){
+      if(size(dom[p])!==1)continue;
+      var kk=-1;for(x=0;x<36;x++)if(dom[p][x])kk=x;
+      for(q=0;q<5;q++){if(q===p)continue;for(x=0;x<36;x++)if(dom[q][x]&&(rowOf(x)===rowOf(kk)||colOf(x)===colOf(kk))){dom[q][x]=0;ch=true;}}
+    }
+    for(r=0;r<6;r++){
+      if(r===vr)continue;var sup=[];
+      for(p=0;p<5;p++){var h=false;for(x=0;x<36;x++)if(dom[p][x]&&rowOf(x)===r){h=true;break;}if(h)sup.push(p);}
+      if(sup.length===1)for(x=0;x<36;x++)if(dom[sup[0]][x]&&rowOf(x)!==r){dom[sup[0]][x]=0;ch=true;}
+    }
+    for(cc=0;cc<6;cc++){
+      if(cc===vc)continue;var sup2=[];
+      for(p=0;p<5;p++){var h2=false;for(x=0;x<36;x++)if(dom[p][x]&&colOf(x)===cc){h2=true;break;}if(h2)sup2.push(p);}
+      if(sup2.length===1)for(x=0;x<36;x++)if(dom[sup2[0]][x]&&colOf(x)!==cc){dom[sup2[0]][x]=0;ch=true;}
+    }
+    return ch;
+  }
+  var changed=true,guard=0;
+  while(changed&&guard++<300){
+    changed=false;
+    for(i=0;i<list.length;i++)if(applyClue(list[i]))changed=true;
+    if(allDiff())changed=true;
+  }
+  for(i=0;i<5;i++){if(size(dom[i])!==1||!dom[i][P.solution[i]])return false;}
+  return true;
+}
+
+function selectClues(P,S,diff,rnd){
+  var cfg=DIFFS[diff],i,j,m;
+  var pool=makePool(P).filter(function(c){return cfg.types.indexOf(c.t)>=0;});
+  pool.forEach(function(c){c.mask=maskFor(c,P,S);});
+  var alive=Array.prototype.slice.call(S.base),chosen=[];
+  while(alive.length>1){
+    var scored=[];
+    for(i=0;i<pool.length;i++){
+      var c=pool[i];if(chosen.indexOf(c)>=0)continue;
+      var n=0;for(j=0;j<alive.length;j++)if(c.mask[alive[j]])n++;
+      if(n<alive.length)scored.push([c,n]);
+    }
+    if(!scored.length)return null;
+    scored.sort(function(a,b){return a[1]-b[1];});
+    var T=Math.min(cfg.top,scored.length),ch=scored[Math.floor(rnd()*T)][0];
+    chosen.push(ch);
+    alive=alive.filter(function(mm){return ch.mask[mm];});
+  }
+  // poda: quitar pistas innecesarias
+  function countWith(list){var n=0;for(var a=0;a<S.base.length;a++){var mm=S.base[a],ok=true;for(var b=0;b<list.length;b++)if(!list[b].mask[mm]){ok=false;break;}if(ok)n++;}return n;}
+  shuffled(chosen,rnd).forEach(function(c){
+    var others=chosen.filter(function(x){return x!==c;});
+    if(others.length&&countWith(others)===1)chosen=others;
+  });
+  // relleno para el nivel fácil
+  if(cfg.extra&&chosen.length<cfg.extra){
+    var rest=shuffled(pool.filter(function(c){return chosen.indexOf(c)<0;}),rnd);
+    while(chosen.length<cfg.extra&&rest.length)chosen.push(rest.pop());
+  }
+  if(chosen.length>cfg.max||chosen.length<cfg.min)return null;
+  var clues=shuffled(chosen,rnd).map(function(c){var o={};for(var k in c)if(k!=='mask')o[k]=c[k];return o;});
+  return clues;
+}
+
+function generate(seed,diff){
+  var rnd=mulberry32((seed*7919+diff.charCodeAt(0)*104729)>>>0);
+  var theme=THEMES[seed%3],fallback=null;
+  for(var attempt=0;attempt<400;attempt++){
+    var P=buildPuzzle(rnd,theme);if(!P)continue;
+    var S=buildSpace(P);if(S.solIx<0)continue;
+    var clues=selectClues(P,S,diff,rnd);if(!clues)continue;
+    P.clues=clues;P.diff=diff;P.seed=seed;
+    if(solvableByLogic(P,clues))return P;
+    if(!fallback&&attempt>150)fallback=P;
+    if(fallback&&attempt>200)return fallback;
+  }
+  return fallback;
+}
+
+/* ==========================================================
+   TEXTO DE LAS PISTAS
+   ========================================================== */
+function de(n){return n.indexOf('el ')===0?'del '+n.slice(3):'de '+n;}
+function aa(n){return n.indexOf('el ')===0?'al '+n.slice(3):'a '+n;}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function clueHTML(c,P){
+  function S(i){return '<b class="chip" style="--c:'+P.suspects[i].color+'">'+P.suspects[i].name+'</b>';}
+  function EN(rm){return 'en '+P.rooms[rm].art+' <u>'+P.rooms[rm].name+'</u>';}
+  function IT(it){var o=P.items[it];return '<span class="ic">'+o.i+'</span> '+o.n;}
+  function ITde(it){var o=P.items[it];return de(o.n)+' <span class="ic">'+o.i+'</span>';}
+  function ITa(it){var o=P.items[it];return aa(o.n)+' <span class="ic">'+o.i+'</span>';}
+  switch(c.t){
+    case 'room':    return S(c.p)+' estaba '+EN(c.rm)+'.';
+    case 'notroom': return S(c.p)+' <em>no</em> estaba '+EN(c.rm)+'.';
+    case 'item':    return S(c.p)+' estaba justo en la casilla '+ITde(c.it)+'.';
+    case 'adj':     return S(c.p)+' estaba junto '+ITa(c.it)+', en una casilla contigua.';
+    case 'half':    return S(c.p)+' estaba en la mitad '+({N:'norte (filas 1 a 3)',S:'sur (filas 4 a 6)',W:'oeste (columnas A a C)',E:'este (columnas D a F)'})[c.d]+'.';
+    case 'row':     return S(c.p)+' estaba en la fila <u>'+(c.row+1)+'</u>.';
+    case 'col':     return S(c.p)+' estaba en la columna <u>'+COLS[c.col]+'</u>.';
+    case 'same':    return S(c.p)+' y '+S(c.q)+' estaban en la misma habitación.';
+    case 'diff':    return S(c.p)+' y '+S(c.q)+' estaban en habitaciones distintas.';
+    case 'nextto':  return S(c.p)+' y '+S(c.q)+' estaban en casillas contiguas.';
+    case 'left':    return S(c.p)+' estaba en una columna más a la izquierda que '+S(c.q)+'.';
+    case 'above':   return S(c.p)+' estaba en una fila más arriba que '+S(c.q)+'.';
+    case 'alone':   return S(c.p)+' estaba a solas en su habitación.';
+    case 'count':   return c.n===0?'Ningún sospechoso estaba '+EN(c.rm)+'.':c.n===1?'Un único sospechoso estaba '+EN(c.rm)+'.':'Había '+c.n+' sospechosos '+EN(c.rm)+'.';
+  }
+  return '';
+}
+
+/* ==========================================================
+   JUEGO
+   ========================================================== */
+var $=function(s){return document.querySelector(s);};
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+var SAVE_KEY='crimen_tablero_save_v1',STAT_KEY='crimen_tablero_stats_v1';
+function lsGet(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+var G=null,cells=[],selKiller=null,selWeapon=null,toastT=null;
+
+function fmt(t){var m=Math.floor(t/60),s=t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function toast(msg){var t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true;},2600);}
+function show(view){$('#menu').hidden=view!=='menu';$('#gameView').hidden=view!=='game';window.scrollTo(0,0);}
+
+/* ---------- menú ---------- */
+function buildMenu(){
+  var stats=lsGet(STAT_KEY)||{},box=$('#levels');box.innerHTML='';
+  ['F','M','D'].forEach(function(d){
+    var s=stats[d]||{solved:0,best:null},cfg=DIFFS[d];
+    var c=el('div','lv',
+      '<span class="tag">Nivel '+(d==='F'?1:d==='M'?2:3)+'</span><h3>'+cfg.name+'</h3><p>'+cfg.desc+'</p>'+
+      '<div class="stat">Resueltos: <b>'+s.solved+'</b>'+(s.best!=null?' · Mejor tiempo: <b>'+fmt(s.best)+'</b>':'')+'</div>');
+    var b=el('button','btn primary','🕵️ Nuevo caso');
+    b.addEventListener('click',function(){startNew(d,100000+Math.floor(Math.random()*899999));});
+    c.appendChild(b);box.appendChild(c);
+  });
+  var sv=lsGet(SAVE_KEY),r=$('#resume');
+  if(sv&&sv.code&&!sv.closed){
+    r.hidden=false;
+    r.innerHTML='<div><b>Tienes un caso a medias</b><br><span style="color:var(--mute);font-size:13px">'+DIFFS[sv.diff].name+' · '+sv.code+' · '+fmt(sv.time||0)+'</span></div>';
+    var b2=el('button','btn primary','▶ Continuar');
+    b2.addEventListener('click',function(){startNew(sv.diff,sv.seed,sv);});
+    r.appendChild(b2);
+  }else r.hidden=true;
+}
+
+function openCode(){
+  var m=/^([FMD])-?(\d{3,9})$/i.exec($('#codeIn').value.trim());
+  if(!m){toast('El código tiene el formato F-123456 (F, M o D + número)');return;}
+  startNew(m[1].toUpperCase(),parseInt(m[2],10));
+}
+
+/* ---------- nueva partida ---------- */
+function startNew(diff,seed,saved){
+  var ov=el('div','modal','<div class="card" style="text-align:center"><h2>Preparando el caso…</h2><p style="color:var(--mute)">Repartiendo sospechosos y escondiendo pruebas.</p></div>');
+  document.body.appendChild(ov);
+  setTimeout(function(){
+    var P=generate(seed,diff);
+    ov.remove();
+    if(!P){toast('No se pudo generar el caso, prueba otro.');return;}
+    G={code:diff+'-'+seed,diff:diff,seed:seed,P:P,placed:[null,null,null,null,null],marks:new Array(36).fill(0),
+       struck:new Array(P.clues.length).fill(0),tool:{k:'s',i:0},time:0,hints:0,wrong:0,boardSolved:false,closed:false};
+    if(saved&&saved.code===G.code){
+      G.placed=saved.placed;G.marks=saved.marks;G.struck=saved.struck;G.time=saved.time||0;
+      G.hints=saved.hints||0;G.wrong=saved.wrong||0;G.boardSolved=!!saved.boardSolved;
+    }
+    buildGameUI();show('game');refresh();save();
+  },40);
+}
+
+function save(){
+  if(!G)return;
+  lsSet(SAVE_KEY,{code:G.code,diff:G.diff,seed:G.seed,placed:G.placed,marks:G.marks,struck:G.struck,time:G.time,hints:G.hints,wrong:G.wrong,boardSolved:G.boardSolved,closed:G.closed});
+}
+
+/* ---------- construir pantalla ---------- */
+function buildGameUI(){
+  var P=G.P,i,k;
+  $('#caseDiff').textContent=DIFFS[G.diff].name;
+  $('#caseCode').textContent='Caso '+G.code;
+  $('#caseTitle').textContent=P.themeName;
+  $('#caseIntro').textContent=P.intro;
+  var board=$('#board');board.innerHTML='';cells=[];
+  var firstOfRoom={};
+  for(k=0;k<36;k++)if(firstOfRoom[P.layout[k]]==null)firstOfRoom[P.layout[k]]=k;
+  var vr=rowOf(P.victimK),vc=colOf(P.victimK);
+  for(k=0;k<36;k++){
+    var r=rowOf(k),c=colOf(k),rm=P.layout[k];
+    var d=el('div','cell');d.dataset.k=k;d.style.background=P.rooms[rm].color;
+    d.style.borderRight=c===5?'0':(P.layout[k+1]!==rm?'3px solid var(--wall)':'1px solid var(--gridl)');
+    d.style.borderBottom=r===5?'0':(P.layout[k+6]!==rm?'3px solid var(--wall)':'1px solid var(--gridl)');
+    if((r===vr||c===vc)&&k!==P.victimK)d.classList.add('dead');
+    if(firstOfRoom[rm]===k)d.appendChild(el('span','rl',P.rooms[rm].name));
+    var it=null;P.items.forEach(function(o){if(o.k===k)it=o;});
+    if(it){var s=el('span','it'+(it.weapon?' weapon':''),it.i);s.title=it.n;d.appendChild(s);}
+    var tk=el('div','tk');d.appendChild(tk);
+    var mk=el('span','mk');d.appendChild(mk);
+    d._tk=tk;d._mk=mk;board.appendChild(d);cells.push(d);
+  }
+  // paleta
+  var pal=$('#palette');pal.innerHTML='';
+  P.suspects.forEach(function(s,ix){
+    var b=el('button','tool','<span class="mini" style="--c:'+s.color+'">'+s.ini+'</span><span><b>'+s.name+'</b><small>'+s.role+'</small></span>');
+    b.addEventListener('click',function(){G.tool={k:'s',i:ix};refresh();});
+    b._ix=ix;pal.appendChild(b);
+  });
+  var bx=el('button','tool','<span class="mini plain">✕</span><span><b>Descartar</b><small>marca casillas</small></span>');
+  bx.addEventListener('click',function(){G.tool={k:'x'};refresh();});bx._kind='x';pal.appendChild(bx);
+  var be=el('button','tool','<span class="mini plain">⌫</span><span><b>Borrar</b><small>quita ficha o marca</small></span>');
+  be.addEventListener('click',function(){G.tool={k:'e'};refresh();});be._kind='e';pal.appendChild(be);
+  // pistas
+  var ol=$('#clues');ol.innerHTML='';
+  P.clues.forEach(function(c,ix){
+    var li=el('li','','<span class="tx">'+clueHTML(c,P)+'</span>');
+    li.addEventListener('click',function(){G.struck[ix]=G.struck[ix]?0:1;li.classList.toggle('struck',!!G.struck[ix]);save();});
+    ol.appendChild(li);
+  });
+  // acusación
+  selKiller=null;selWeapon=null;buildAccuse();
+  $('#accuse').hidden=true;$('#accMsg').textContent='';
+  updateTimer();
+}
+
+function buildAccuse(){
+  var P=G.P,pk=$('#pickKiller'),pw=$('#pickWeapon');pk.innerHTML='';pw.innerHTML='';
+  P.suspects.forEach(function(s,ix){
+    var b=el('button','','<span class="mini" style="--c:'+s.color+'">'+s.ini+'</span><span><b>'+s.name+'</b><small>'+s.role+'</small></span>');
+    b.addEventListener('click',function(){selKiller=ix;paintPick();});b._ix=ix;pk.appendChild(b);
+  });
+  var order=P.items.map(function(o,ix){return ix;}).filter(function(ix){return P.items[ix].weapon;});
+  order.forEach(function(ix){
+    var o=P.items[ix];
+    var b=el('button','','<span class="wi">'+o.i+'</span><span><b>'+cap(o.n)+'</b><small>'+P.rooms[o.room].name+'</small></span>');
+    b.addEventListener('click',function(){selWeapon=ix;paintPick();});b._ix=ix;pw.appendChild(b);
+  });
+}
+function paintPick(){
+  Array.prototype.forEach.call($('#pickKiller').children,function(b){b.classList.toggle('sel',b._ix===selKiller);});
+  Array.prototype.forEach.call($('#pickWeapon').children,function(b){b.classList.toggle('sel',b._ix===selWeapon);});
+  $('#bAccuse').disabled=selKiller==null||selWeapon==null;
+}
+
+/* ---------- pintar estado ---------- */
+function refresh(){
+  var P=G.P,k,i;
+  var bad={};
+  for(i=0;i<5;i++){
+    if(G.placed[i]==null)continue;
+    for(var j=0;j<5;j++){
+      if(j===i||G.placed[j]==null)continue;
+      if(rowOf(G.placed[i])===rowOf(G.placed[j])||colOf(G.placed[i])===colOf(G.placed[j]))bad[i]=1;
+    }
+  }
+  for(k=0;k<36;k++){
+    var c=cells[k],who=G.placed.indexOf(k),isV=k===P.victimK;
+    c.classList.toggle('has-token',who>=0||isV);
+    if(isV)c._tk.innerHTML='<div class="token victim">✝</div>';
+    else if(who>=0)c._tk.innerHTML='<div class="token'+(bad[who]?' bad':'')+'" style="--c:'+P.suspects[who].color+'">'+P.suspects[who].ini+'</div>';
+    else c._tk.innerHTML='';
+    c._mk.textContent=(G.marks[k]&&who<0&&!isV)?'✕':'';
+  }
+  Array.prototype.forEach.call($('#palette').children,function(b){
+    if(b._ix!=null){
+      var ix=b._ix,p=G.placed[ix];
+      b.classList.toggle('active',G.tool.k==='s'&&G.tool.i===ix);
+      b.classList.toggle('conf',!!bad[ix]);
+      b.querySelector('small').textContent=bad[ix]?'¡choca con otro!':(p==null?P.suspects[ix].role:'en '+COLS[colOf(p)]+(rowOf(p)+1));
+    }else{b.classList.toggle('active',G.tool.k===b._kind);}
+  });
+  var lis=$('#clues').children;
+  P.clues.forEach(function(c,ix){
+    var v=evalClue(c,G.placed,P);
+    lis[ix].dataset.s=v===true?'true':v===false?'false':'';
+    lis[ix].classList.toggle('struck',!!G.struck[ix]);
+  });
+  // ¿resuelto?
+  var done=G.placed.every(function(p,i){return p===P.solution[i];});
+  if(done&&!G.boardSolved){G.boardSolved=true;toast('¡Plano completo! Ahora, la acusación.');}
+  $('#accuse').hidden=!G.boardSolved||G.closed;
+  if(G.boardSolved&&!G.closed)paintPick();
+  $('#bHint').disabled=G.boardSolved;
+}
+
+function updateTimer(){if(G)$('#timer').textContent=fmt(G.time);}
+setInterval(function(){
+  if(G&&!$('#gameView').hidden&&!G.boardSolved&&!G.closed&&!document.hidden){G.time++;updateTimer();if(G.time%5===0)save();}
+},1000);
+
+/* ---------- interacción ---------- */
+function onCell(k){
+  if(!G||G.boardSolved||G.closed)return;
+  var P=G.P,c=cells[k];
+  if(k===P.victimK)return;
+  if(c.classList.contains('dead')){c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');return;}
+  var t=G.tool,who=G.placed.indexOf(k);
+  if(t.k==='s'){
+    if(G.placed[t.i]===k)G.placed[t.i]=null;
+    else{if(who>=0)G.placed[who]=null;G.placed[t.i]=k;G.marks[k]=0;}
+  }else if(t.k==='x'){
+    if(who<0)G.marks[k]=G.marks[k]?0:1;
+  }else{
+    if(who>=0)G.placed[who]=null;G.marks[k]=0;
+  }
+  refresh();save();
+}
+$('#board').addEventListener('click',function(e){
+  var c=e.target.closest('.cell');if(c)onCell(parseInt(c.dataset.k,10));
+});
+document.addEventListener('keydown',function(e){
+  if(!G||$('#gameView').hidden||!$('#modal').hidden)return;
+  if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key>='1'&&e.key<='5'){G.tool={k:'s',i:parseInt(e.key,10)-1};refresh();}
+  else if(e.key==='x'||e.key==='X'){G.tool={k:'x'};refresh();}
+  else if(e.key==='e'||e.key==='E'||e.key==='Backspace'){G.tool={k:'e'};refresh();}
+});
+
+function hint(){
+  if(!G||G.boardSolved||G.closed)return;
+  var P=G.P,cand=[],i;
+  for(i=0;i<5;i++)if(G.placed[i]!=null&&G.placed[i]!==P.solution[i])cand.push(i);
+  if(!cand.length)for(i=0;i<5;i++)if(G.placed[i]==null)cand.push(i);
+  if(!cand.length)return;
+  var s=cand[Math.floor(Math.random()*cand.length)],k=P.solution[s],occ=G.placed.indexOf(k);
+  if(occ>=0&&occ!==s)G.placed[occ]=null;
+  G.placed[s]=k;G.marks[k]=0;G.hints++;
+  cells[k].classList.remove('flash');void cells[k].offsetWidth;cells[k].classList.add('flash');
+  toast('Pista: '+P.suspects[s].name+' va en '+COLS[colOf(k)]+(rowOf(k)+1));
+  refresh();save();
+}
+function resetBoard(){
+  if(!G||G.boardSolved||G.closed)return;
+  G.placed=[null,null,null,null,null];G.marks=new Array(36).fill(0);G.struck=new Array(G.P.clues.length).fill(0);
+  refresh();save();
+}
+
+/* ---------- acusación y final ---------- */
+function accuse(){
+  var P=G.P;
+  if(selKiller===P.killer&&selWeapon===P.weaponIx){closeCase();return;}
+  G.wrong++;save();
+  var m=$('#accMsg');m.className='bad';
+  m.textContent=selKiller!==P.killer?'No es esa persona. Fíjate en quién compartía habitación con la víctima.':'Culpable correcto, pero ese no es el arma. ¿Qué había en esa habitación?';
+}
+function closeCase(){
+  G.closed=true;save();
+  var P=G.P,k=P.suspects[P.killer],w=P.items[P.weaponIx],room=P.rooms[P.vroom];
+  var stars=Math.max(1,3-Math.min(2,G.hints)-(G.wrong>0?1:0));
+  var stats=lsGet(STAT_KEY)||{},s=stats[G.diff]||{solved:0,best:null};
+  s.solved++;if(s.best==null||G.time<s.best)s.best=G.time;stats[G.diff]=s;lsSet(STAT_KEY,stats);
+  var st='';for(var i=0;i<3;i++)st+=i<stars?'🔍':'▫️';
+  var title=stars===3?'Caso cerrado: deducción perfecta':stars===2?'Caso cerrado':'Caso cerrado, con ayuda';
+  var card=$('#modalCard');
+  card.innerHTML='<h2>'+title+'</h2><div class="stars">'+st+'</div>'+
+    '<div class="story"><b class="chip" style="--c:'+k.color+'">'+k.name+'</b> ('+k.role+') estaba a solas con '+P.victim.name+' en '+
+    room.art+' <u>'+room.name+'</u>. El arma, <b>'+w.i+' '+w.n+'</b>, estaba allí mismo. Nadie más pudo hacerlo.</div>'+
+    '<p style="color:var(--mute);font-size:14px;margin:6px 0">Tiempo '+fmt(G.time)+' · Pistas usadas '+G.hints+' · Acusaciones falladas '+G.wrong+'</p>'+
+    '<div class="btnrow"><button class="btn primary" id="mAgain">🕵️ Otro caso de este nivel</button><button class="btn" id="mMenu">🗂️ Elegir nivel</button></div>';
+  $('#modal').hidden=false;
+  $('#mAgain').addEventListener('click',function(){$('#modal').hidden=true;startNew(G.diff,100000+Math.floor(Math.random()*899999));});
+  $('#mMenu').addEventListener('click',function(){$('#modal').hidden=true;buildMenu();show('menu');});
+  $('#accuse').hidden=true;
+}
+
+function rules(){
+  $('#modalCard').innerHTML='<h2>Cómo se juega</h2><ol>'+
+    '<li>En el plano hay <b>6 personas</b>: la víctima (✝, ya colocada) y <b>5 sospechosos</b> que tienes que situar.</li>'+
+    '<li>Como en un sudoku, en <b>cada fila y cada columna hay exactamente una persona</b>. Por eso la fila y la columna de la víctima están rayadas: ahí no puede haber nadie más.</li>'+
+    '<li>Las <b>pistas</b> te dicen dónde estaba cada uno. «Junto a» y «contiguas» significan que comparten un lado (las diagonales no cuentan). Las habitaciones son las zonas con color y paredes gruesas.</li>'+
+    '<li><b>Regla del crimen:</b> en la habitación de la víctima solo había <b>un</b> sospechoso. Ese es el asesino, y el arma es el objeto con brillo rojo de esa habitación.</li>'+
+    '<li>Elige un sospechoso abajo del plano y toca una casilla para colocarlo. Con <b>✕ Descartar</b> marcas casillas imposibles. Las pistas se ponen en <span style="color:var(--green)">verde ✓</span> si tu plano las cumple y en <span style="color:var(--red)">rojo ✕</span> si las contradice.</li>'+
+    '<li>Cuando el plano esté completo, haz la <b>acusación</b>: culpable y arma.</li></ol>'+
+    '<p style="color:var(--mute);font-size:14px">Cada caso tiene una única solución que se puede deducir con lógica. El código (por ejemplo M-482913) siempre genera el mismo caso, por si quieres compartirlo.</p>'+
+    '<div class="btnrow"><button class="btn primary" id="mClose">Entendido</button></div>';
+  $('#modal').hidden=false;
+  $('#mClose').addEventListener('click',function(){$('#modal').hidden=true;});
+}
+
+/* ---------- eventos globales ---------- */
+$('#bRules').addEventListener('click',rules);
+$('#bMenu').addEventListener('click',function(){save();buildMenu();show('menu');});
+$('#bHint').addEventListener('click',hint);
+$('#bReset').addEventListener('click',resetBoard);
+$('#bAccuse').addEventListener('click',accuse);
+$('#bCode').addEventListener('click',openCode);
+$('#codeIn').addEventListener('keydown',function(e){if(e.key==='Enter')openCode();});
+$('#modal').addEventListener('click',function(e){if(e.target===$('#modal')&&G&&!G.closed)$('#modal').hidden=true;});
+
+buildMenu();show('menu');
+window.CRIMEN={generate:generate,evalClue:evalClue,clueHTML:clueHTML,solvableByLogic:solvableByLogic,PERMS:PERMS,buildSpace:buildSpace,DIFFS:DIFFS};
+})();
+</script>
+</body>
+</html>

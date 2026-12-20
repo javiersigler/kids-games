@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Aprende las letras</title>
+<style>
+  :root{
+    --bg:#fff4e0; --card:#ffffff; --pink:#ff5fa2; --purple:#7a5cff; --green:#2bc48a; --yellow:#ffd23f; --ink:#3b2f5c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Comic Sans MS","Chalkboard SE","Arial Rounded MT Bold","Trebuchet MS",sans-serif;
+    user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+  button{font-family:inherit;cursor:pointer;border:0}
+  .hidden{display:none !important}
+
+  /* ---------- Pantalla de clave ---------- */
+  #login{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px}
+  #login h1{margin:0;font-size:clamp(26px,6vw,40px);text-align:center}
+  .dots{display:flex;gap:14px}
+  .dot{width:26px;height:26px;border-radius:50%;border:4px solid var(--purple);background:#fff;transition:.15s}
+  .dot.on{background:var(--purple)}
+  .pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px}
+  .pad button{height:76px;border-radius:20px;font-size:32px;font-weight:bold;background:var(--card);color:var(--ink);
+    box-shadow:0 5px 0 #d9cfff;transition:transform .05s}
+  .pad button:active{transform:translateY(4px);box-shadow:0 1px 0 #d9cfff}
+  .pad .del{background:#ffe3ee;box-shadow:0 5px 0 #ffc2d9}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+  .shake{animation:shake .4s}
+  #loginMsg{height:24px;color:#d12f6b;font-weight:bold}
+
+  /* ---------- Juego ---------- */
+  #game{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:10px 10px 16px;gap:10px}
+  .top{width:100%;max-width:560px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .stars{font-size:22px;font-weight:bold;background:var(--card);padding:6px 14px;border-radius:20px;box-shadow:0 3px 0 #f0e3c4}
+  .case{background:var(--yellow);color:var(--ink);font-size:20px;font-weight:bold;padding:8px 16px;border-radius:20px;box-shadow:0 4px 0 #e0b522}
+  .word{font-size:clamp(20px,5vw,28px);font-weight:bold;text-align:center;min-height:36px}
+  .board{position:relative;width:min(92vw,52vh,460px);aspect-ratio:1/1;background:var(--card);border-radius:28px;
+    box-shadow:0 8px 0 #f0e3c4;overflow:hidden}
+  .board canvas{position:absolute;inset:0;width:100%;height:100%}
+  #ink{touch-action:none;cursor:crosshair}
+  #msg{min-height:34px;font-size:clamp(20px,5vw,28px);font-weight:bold;color:var(--green);text-align:center}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .actions button{font-size:clamp(16px,4.2vw,22px);font-weight:bold;padding:12px 18px;border-radius:20px;color:#fff}
+  #bSpeak{background:var(--purple);box-shadow:0 5px 0 #5a40d0}
+  #bClear{background:var(--pink);box-shadow:0 5px 0 #d13d80}
+  #bNext{background:var(--green);box-shadow:0 5px 0 #1d9b6a;opacity:.45}
+  #bNext.ready{opacity:1;animation:pulse .8s infinite alternate}
+  .actions button:active{transform:translateY(4px);box-shadow:none}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.08)}}
+  .strip{width:100%;max-width:560px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .strip button{width:42px;height:42px;border-radius:12px;font-size:20px;font-weight:bold;background:var(--card);color:var(--ink);
+    box-shadow:0 3px 0 #f0e3c4;position:relative}
+  .strip button.cur{background:var(--purple);color:#fff;box-shadow:0 3px 0 #5a40d0}
+  .strip button.ok::after{content:"⭐";position:absolute;top:-8px;right:-6px;font-size:14px}
+
+  .confetti{position:fixed;top:-40px;font-size:30px;pointer-events:none;z-index:9;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
+</style>
+</head>
+<body>
+
+<!-- ============ CLAVE ============ -->
+<section id="login">
+  <h1>🔒 Escribe la clave</h1>
+  <div class="dots" id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+  <div id="loginMsg"></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<!-- ============ JUEGO ============ -->
+<section id="game" class="hidden">
+  <div class="top">
+    <div class="stars">⭐ <span id="starCount">0</span></div>
+    <button class="case" id="bCase">ABC ⇄ abc</button>
+  </div>
+  <div class="word" id="word"></div>
+  <div class="board" id="board">
+    <canvas id="guide"></canvas>
+    <canvas id="ink"></canvas>
+  </div>
+  <div id="msg"></div>
+  <div class="actions">
+    <button id="bSpeak">🔊 Escuchar</button>
+    <button id="bClear">🧽 Borrar</button>
+    <button id="bNext">Siguiente ➡️</button>
+  </div>
+  <div class="strip" id="strip"></div>
+</section>
+
+<script>
+(function(){
+  "use strict";
+
+  /* =========== CONFIGURACIÓN =========== */
+  var CLAVE = "0000";   // <- cambia aquí la contraseña si quieres
+  var FONT  = '"Comic Sans MS","Chalkboard SE","Arial Rounded MT Bold","Trebuchet MS",sans-serif';
+  var LETRAS = "ABCDEFGHIJKLMNÑOPQRSTUVWXYZ".split("");
+  var PALABRAS = {
+    A:["avión","✈️"],B:["barco","🚢"],C:["casa","🏠"],D:["dado","🎲"],E:["elefante","🐘"],F:["flor","🌸"],
+    G:["gato","🐱"],H:["helado","🍦"],I:["isla","🏝️"],J:["jirafa","🦒"],K:["koala","🐨"],L:["luna","🌙"],
+    M:["mariposa","🦋"],N:["nube","☁️"],"Ñ":["piña","🍍"],O:["oso","🐻"],P:["perro","🐶"],Q:["queso","🧀"],
+    R:["rana","🐸"],S:["sol","☀️"],T:["tortuga","🐢"],U:["uvas","🍇"],V:["vaca","🐮"],W:["waffle","🧇"],
+    X:["xilófono","🎶"],Y:["yate","⛵"],Z:["zapato","👟"]
+  };
+  var FRASES_OK = ["¡Muy bien!","¡Genial!","¡Qué bonito!","¡Perfecto!","¡Lo has hecho fenomenal!","¡Eres una campeona!"];
+
+  /* =========== UTILIDADES =========== */
+  function $(id){return document.getElementById(id);}
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v);}catch(e){return null;} }
+
+  /* =========== PANTALLA DE CLAVE =========== */
+  var entered = "";
+  var pad = $("pad");
+  ["1","2","3","4","5","6","7","8","9","⌫","0"].forEach(function(k){
+    var b = document.createElement("button");
+    b.textContent = k;
+    if(k==="⌫") b.className="del";
+    b.addEventListener("click", function(){ k==="⌫" ? back() : press(k); });
+    pad.appendChild(b);
+  });
+  function paintDots(){
+    var d = document.querySelectorAll("#dots .dot");
+    for(var i=0;i<d.length;i++) d[i].classList.toggle("on", i<entered.length);
+  }
+  function back(){ entered = entered.slice(0,-1); paintDots(); $("loginMsg").textContent=""; }
+  function press(n){
+    if(entered.length>=CLAVE.length) return;
+    entered += n; paintDots();
+    if(entered.length===CLAVE.length){
+      if(entered===CLAVE){ enter(); }
+      else{
+        $("loginMsg").textContent = "Ups, inténtalo otra vez";
+        var dots=$("dots"); dots.classList.remove("shake"); void dots.offsetWidth; dots.classList.add("shake");
+        setTimeout(function(){ entered=""; paintDots(); }, 450);
+      }
+    }
+  }
+  document.addEventListener("keydown", function(e){
+    if($("login").classList.contains("hidden")) return;
+    if(/^[0-9]$/.test(e.key)) press(e.key);
+    else if(e.key==="Backspace") back();
+  });
+
+  function enter(){
+    $("login").classList.add("hidden");
+    $("game").classList.remove("hidden");
+    initGame();
+  }
+
+  /* =========== JUEGO =========== */
+  var idx = 0, mayus = true, hechas = {}, stars = 0, started = false;
+  var guide, ink, gctx, ictx, px, dpr, maskData, maskPts, done = false;
+  var drawing = false, last = null;
+
+  try{ hechas = JSON.parse(store("letras_hechas")||"{}"); }catch(e){ hechas = {}; }
+  stars = Object.keys(hechas).length;
+
+  function initGame(){
+    if(started) return; started = true;
+    guide = $("guide"); ink = $("ink");
+    gctx = guide.getContext("2d"); ictx = ink.getContext("2d");
+    buildStrip();
+    $("bCase").addEventListener("click", function(){ mayus=!mayus; buildStrip(); loadLetter(true); });
+    $("bSpeak").addEventListener("click", speak);
+    $("bClear").addEventListener("click", function(){ clearInk(); setMsg(""); });
+    $("bNext").addEventListener("click", function(){ if(done) next(); });
+    ink.addEventListener("pointerdown", down);
+    ink.addEventListener("pointermove", move);
+    ink.addEventListener("pointerup", up);
+    ink.addEventListener("pointercancel", up);
+    ink.addEventListener("pointerleave", up);
+    window.addEventListener("resize", function(){ loadLetter(false); });
+    loadLetter(true);
+  }
+
+  function key(){ return LETRAS[idx] + (mayus?"M":"m"); }
+  function texto(){ var l=LETRAS[idx]; return mayus ? l : l.toLowerCase(); }
+
+  function buildStrip(){
+    var s = $("strip"); s.innerHTML = "";
+    LETRAS.forEach(function(l,i){
+      var b = document.createElement("button");
+      b.textContent = mayus ? l : l.toLowerCase();
+      b.addEventListener("click", function(){ idx=i; loadLetter(true); });
+      s.appendChild(b);
+    });
+    paintStrip();
+  }
+  function paintStrip(){
+    var bs = $("strip").children;
+    for(var i=0;i<bs.length;i++){
+      bs[i].classList.toggle("cur", i===idx);
+      bs[i].classList.toggle("ok", !!hechas[LETRAS[i]+(mayus?"M":"m")]);
+    }
+    $("starCount").textContent = stars;
+  }
+
+  function setMsg(t){ $("msg").textContent = t; }
+
+  function loadLetter(speakIt){
+    done = false;
+    $("bNext").classList.remove("ready");
+    setMsg("");
+    var l = LETRAS[idx], p = PALABRAS[l];
+    $("word").textContent = l + " de " + p[0] + " " + p[1];
+    sizeCanvases();
+    drawGuide();
+    clearInk();
+    paintStrip();
+    if(speakIt) speak();
+  }
+
+  function sizeCanvases(){
+    dpr = window.devicePixelRatio || 1;
+    var r = $("board").getBoundingClientRect();
+    px = Math.round(r.width * dpr);
+    guide.width = guide.height = ink.width = ink.height = px;
+  }
+
+  function drawGuide(){
+    var txt = texto();
+    var c = gctx;
+    c.clearRect(0,0,px,px);
+    c.textAlign = "left"; c.textBaseline = "alphabetic";
+    c.font = "bold 100px " + FONT;
+    var m = c.measureText(txt);
+    var w = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
+    var h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+    var size = Math.min(px*0.74/w, px*0.74/h) * 100;
+    c.font = "bold " + size + "px " + FONT;
+    m = c.measureText(txt);
+    var L=m.actualBoundingBoxLeft, R=m.actualBoundingBoxRight, A=m.actualBoundingBoxAscent, D=m.actualBoundingBoxDescent;
+    var x0 = (px-(L+R))/2 + L, y0 = (px-(A+D))/2 + A;
+
+    // líneas de cuaderno
+    c.save();
+    c.strokeStyle = "#e9e4ff"; c.lineWidth = 2*dpr;
+    c.beginPath(); c.moveTo(0,px/2); c.lineTo(px,px/2); c.stroke();
+    c.restore();
+
+    // letra guía
+    c.fillStyle = "#e6e0ff";
+    c.fillText(txt, x0, y0);
+    c.save();
+    c.setLineDash([10*dpr, 8*dpr]);
+    c.lineWidth = 3*dpr; c.strokeStyle = "#8f7bff";
+    c.strokeText(txt, x0, y0);
+    c.restore();
+
+    // máscara para comprobar el trazo
+    var mc = document.createElement("canvas"); mc.width = mc.height = px;
+    var mx = mc.getContext("2d");
+    mx.textAlign="left"; mx.textBaseline="alphabetic";
+    mx.font = "bold " + size + "px " + FONT;
+    mx.fillStyle = "#000"; mx.fillText(txt, x0, y0);
+    maskData = mx.getImageData(0,0,px,px).data;
+    var step = Math.max(3, Math.round(5*dpr));
+    maskPts = [];
+    for(var y=0;y<px;y+=step) for(var x=0;x<px;x+=step){
+      if(maskData[(y*px+x)*4+3] > 128) maskPts.push((y*px+x)*4+3);
+    }
+    ink._step = step;
+  }
+
+  function clearInk(){ if(ictx) ictx.clearRect(0,0,px,px); }
+
+  /* ----- dibujar ----- */
+  function pos(e){
+    var r = ink.getBoundingClientRect();
+    return { x:(e.clientX-r.left)*(px/r.width), y:(e.clientY-r.top)*(px/r.height) };
+  }
+  function brush(){ return px*0.12; }
+  function down(e){
+    e.preventDefault();
+    try{ ink.setPointerCapture(e.pointerId); }catch(_){}
+    drawing = true; last = pos(e);
+    ictx.fillStyle = "#ff5fa2";
+    ictx.beginPath(); ictx.arc(last.x,last.y,brush()/2,0,Math.PI*2); ictx.fill();
+  }
+  function move(e){
+    if(!drawing) return;
+    e.preventDefault();
+    var p = pos(e);
+    ictx.strokeStyle = "#ff5fa2"; ictx.lineWidth = brush();
+    ictx.lineCap = "round"; ictx.lineJoin = "round";
+    ictx.beginPath(); ictx.moveTo(last.x,last.y); ictx.lineTo(p.x,p.y); ictx.stroke();
+    last = p;
+  }
+  function up(){
+    if(!drawing) return;
+    drawing = false; last = null;
+    check();
+  }
+
+  /* ----- comprobar ----- */
+  function check(){
+    if(done) return;
+    var data = ictx.getImageData(0,0,px,px).data;
+    var covered = 0, i;
+    for(i=0;i<maskPts.length;i++) if(data[maskPts[i]] > 0) covered++;
+    var cov = maskPts.length ? covered/maskPts.length : 0;
+
+    var step = ink._step, inkTotal = 0, outside = 0;
+    for(var y=0;y<px;y+=step) for(var x=0;x<px;x+=step){
+      var a = (y*px+x)*4+3;
+      if(data[a] > 0){ inkTotal++; if(maskData[a] < 60) outside++; }
+    }
+    var outRatio = inkTotal ? outside/inkTotal : 1;
+
+    if(cov >= 0.82 && outRatio <= 0.42){
+      success();
+    }else if(cov >= 0.5 && inkTotal > 0){
+      setMsg("¡Casi! Sigue la línea de puntitos 🙂");
+    }
+  }
+
+  function success(){
+    done = true;
+    var k = key();
+    if(!hechas[k]){ hechas[k] = 1; stars++; store("letras_hechas", JSON.stringify(hechas)); }
+    var frase = FRASES_OK[Math.floor(Math.random()*FRASES_OK.length)];
+    setMsg(frase + " 🎉");
+    $("bNext").classList.add("ready");
+    paintStrip();
+    confetti();
+    say(frase);
+  }
+
+  function next(){ idx = (idx+1) % LETRAS.length; loadLetter(true); }
+
+  /* ----- voz y confeti ----- */
+  function say(t){
+    try{
+      if(!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(t);
+      u.lang = "es-ES"; u.rate = 0.85; u.pitch = 1.15;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function speak(){
+    var l = LETRAS[idx], p = PALABRAS[l];
+    say(l + " de " + p[0]);
+  }
+  function confetti(){
+    var em = ["⭐","🎈","🌟","✨","🎉","💖","🌈"];
+    for(var i=0;i<26;i++){
+      var s = document.createElement("span");
+      s.className = "confetti";
+      s.textContent = em[Math.floor(Math.random()*em.length)];
+      s.style.left = Math.random()*100 + "vw";
+      s.style.animationDuration = (1.8 + Math.random()*1.6) + "s";
+      s.style.animationDelay = (Math.random()*0.5) + "s";
+      document.body.appendChild(s);
+      (function(n){ setTimeout(function(){ n.remove(); }, 4200); })(s);
+    }
+  }
+})();
+</script>
+</body>
+</html>
